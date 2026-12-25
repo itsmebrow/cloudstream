@@ -20,3 +20,7 @@ This independent CloudStream-based Android project uses application ID `com.simp
 ## Phase 3
 
 Mobile fixed Home/Movie/Indian/Asian/Anime/Western tabs route to already enabled providers matching their declared media types or languages. Region tabs use provider-language heuristics, not title country metadata. No matching provider leaves current selection untouched. Selecting Home clears the category and returns to the current provider's homepage. Mixed provider feeds are not individually filtered by title, and this is not yet a unified multi-provider catalogue. TV layout is unchanged. Build/runtime verification is pending.
+
+## Phase 3 correction
+
+The mobile category bar now has exactly Home, Movie, Series, Anime. Series matches TV series and Asian drama provider capabilities. Removed Indian, Asian and Western tabs and language-based routing. Provider-level matching remains distinct from filtering each title. No build was requested.

@@ -683,7 +683,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                             0 -> showToast(R.string.cineflix_no_category_provider, Toast.LENGTH_SHORT)
                             1 -> choose(category, providers.first())
                             else -> AlertDialog.Builder(ctx)
-                                .setTitle(if (category.isLanguageBased) R.string.cineflix_choose_language_provider else R.string.cineflix_choose_provider)
+                                .setTitle(R.string.cineflix_choose_provider)
                                 .setItems(providers.map { it.name }.toTypedArray()) { _, index -> choose(category, providers[index]) }
                                 .setNegativeButton(R.string.cancel, null)
                                 .show()
