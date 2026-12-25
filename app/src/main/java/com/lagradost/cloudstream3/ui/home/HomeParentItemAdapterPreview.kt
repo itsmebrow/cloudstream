@@ -527,7 +527,7 @@ class HomeParentItemAdapterPreview(
                 nextRight = FOCUS_SELF
             )
 
-            fixPaddingStatusbarMargin(topPadding)
+            if (binding is FragmentHomeHeadTvBinding) fixPaddingStatusbarMargin(topPadding)
 
             for ((chip, watch) in toggleList) {
                 chip.isChecked = false
@@ -661,7 +661,7 @@ class HomeParentItemAdapterPreview(
                     params.height = 0
                     layoutParams = params
                 }
-            } else fixPaddingStatusbarView(homeNonePadding)
+            } else if (binding is FragmentHomeHeadTvBinding) fixPaddingStatusbarView(homeNonePadding)
 
             when (preview) {
                 is Resource.Success -> {

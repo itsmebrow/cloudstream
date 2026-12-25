@@ -632,6 +632,78 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         }*/
     }
 
+    private var selectedCategory = CineFlixHomeCategory.HOME
+
+    private fun bindCineFlixCategories(binding: FragmentHomeBinding) {
+        val row = binding.root.findViewById<android.widget.LinearLayout>(R.id.cineflix_category_row) ?: return
+        val ctx = row.context
+        row.removeAllViews()
+        val density = ctx.resources.displayMetrics.density
+        val tabs = linkedMapOf<CineFlixHomeCategory, TextView>()
+        fun refreshSelection() {
+            tabs.forEach { (category, view) ->
+                val selected = category == selectedCategory
+                view.isSelected = selected
+                view.setTypeface(null, if (selected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+                view.setTextColor(if (selected) android.graphics.Color.WHITE else 0xFFAAAAAA.toInt())
+            }
+        }
+        fun choose(category: CineFlixHomeCategory, provider: MainAPI) {
+            selectedCategory = category
+            refreshSelection()
+            if (currentApiName != provider.name) {
+                homeViewModel.loadAndCancel(provider.name, fromUI = true)
+            }
+            binding.homeMasterRecycler.scrollToPosition(0)
+        }
+        for (category in CineFlixHomeCategory.values()) {
+            val tab = TextView(ctx).apply {
+                text = ctx.getString(category.title)
+                textSize = 15f
+                gravity = android.view.Gravity.CENTER
+                minHeight = (48 * density).toInt()
+                val inset = (12 * density).toInt()
+                setPadding(inset, 0, inset, 0)
+                val attr = android.util.TypedValue()
+                if (ctx.theme.resolveAttribute(android.R.attr.selectableItemBackground, attr, true)) {
+                    setBackgroundResource(attr.resourceId)
+                }
+                isFocusable = true
+                setOnClickListener {
+                    if (category == CineFlixHomeCategory.HOME) {
+                        selectedCategory = category
+                        refreshSelection()
+                        binding.homeMasterRecycler.scrollToPosition(0)
+                    } else {
+                        val providers = ctx.filterProviderByPreferredMedia()
+                            .filter(category::matches)
+                            .distinctBy { it.name }
+                            .sortedBy { it.name.lowercase() }
+                        when (providers.size) {
+                            0 -> showToast(R.string.cineflix_no_category_provider, Toast.LENGTH_SHORT)
+                            1 -> choose(category, providers.first())
+                            else -> AlertDialog.Builder(ctx)
+                                .setTitle(if (category.isLanguageBased) R.string.cineflix_choose_language_provider else R.string.cineflix_choose_provider)
+                                .setItems(providers.map { it.name }.toTypedArray()) { _, index -> choose(category, providers[index]) }
+                                .setNegativeButton(R.string.cancel, null)
+                                .show()
+                        }
+                    }
+                }
+            }
+            row.addView(tab, android.widget.LinearLayout.LayoutParams(-2, -1))
+            tabs[category] = tab
+        }
+        refreshSelection()
+        observe(homeViewModel.apiName) { name ->
+            val provider = getApiFromNameNull(name)
+            if (selectedCategory != CineFlixHomeCategory.HOME && (provider == null || !selectedCategory.matches(provider))) {
+                selectedCategory = CineFlixHomeCategory.HOME
+                refreshSelection()
+            }
+        }
+    }
+
     private var currentApiName: String? = null
     private var toggleRandomButton = false
 
@@ -662,7 +734,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
     override fun fixLayout(view: View) {
         fixSystemBarsPadding(
             view,
-            padTop = false,
+            padTop = !isLayout(TV or EMULATOR),
             padBottom = isLandscape(),
             padLeft = isLayout(TV or EMULATOR)
         )
@@ -674,6 +746,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
     @SuppressLint("SetTextI18n")
     override fun onBindingCreated(binding: FragmentHomeBinding) {
         context?.let { HomeChildItemAdapter.updatePosterSize(it) }
+        bindCineFlixCategories(binding)
         (activity as? ComponentActivity)?.attachBackPressedCallback("HomeFragment_BackPress") {
             handleTvBackPress(this)
         }

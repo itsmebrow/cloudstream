@@ -28,6 +28,14 @@
     <string name="filler" formatted="true">Filler</string>
     <string name="duration_format" formatted="true">%d min</string>
     <string name="app_name">CineFlix</string>
+    <string name="cineflix_category_movie">Movie</string>
+    <string name="cineflix_category_indian">Indian</string>
+    <string name="cineflix_category_asian">Asian</string>
+    <string name="cineflix_category_anime">Anime</string>
+    <string name="cineflix_category_western">Western</string>
+    <string name="cineflix_no_category_provider">No matching enabled provider. Check Extensions and provider language settings.</string>
+    <string name="cineflix_choose_provider">Choose a provider</string>
+    <string name="cineflix_choose_language_provider">Choose a provider by language (not country)</string>
     <string name="cineflix_repository_safety">Only add repositories you trust and are authorized to use. Extensions run code inside this app.</string>
     <string name="play_with_app_name">Play with CineFlix</string>
     <string name="title_home">Home</string>

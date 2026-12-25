@@ -16,3 +16,7 @@ This independent CloudStream-based Android project uses application ID `com.simp
 - Both Android manifest-loading paths validate manifest version 1, a maximum of 10 plugin lists, and HTTPS list URLs. This is format validation, not an authenticity or content-rights audit.
 - The supplied CNC manifest was observed with version 1 and one HTTPS plugin-list URL. It has not been preinstalled or enabled because publisher trust and content authorization remain unverified. The existing manual repository import remains available.
 - Full home category redesign, branding assets, TV layout and release verification remain outstanding.
+
+## Phase 3
+
+Mobile fixed Home/Movie/Indian/Asian/Anime/Western tabs route to already enabled providers matching their declared media types or languages. Region tabs use provider-language heuristics, not title country metadata. No matching provider leaves current selection untouched. Selecting Home clears the category and returns to the current provider's homepage. Mixed provider feeds are not individually filtered by title, and this is not yet a unified multi-provider catalogue. TV layout is unchanged. Build/runtime verification is pending.
