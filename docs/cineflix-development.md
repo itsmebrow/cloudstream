@@ -9,3 +9,10 @@ This independent CloudStream-based Android project uses application ID `com.simp
 - Preserve the existing extension manager, playback, search, download, and TV implementations during UI redesign.
 - Review extension code, publisher trust, and content authorization before enabling a repository. Do not silently install arbitrary third-party executable plugins; retain explicit approval and review updates.
 - UI redesign, account integration, admin controls and release checks are subsequent implementation work. No APK has been built at this stage.
+
+## Phase 2
+
+- Default dark palette uses black surfaces and red branding; the mobile hero header has a compact brand label and smaller action area. Existing navigation and player behavior remain intact.
+- Both Android manifest-loading paths validate manifest version 1, a maximum of 10 plugin lists, and HTTPS list URLs. This is format validation, not an authenticity or content-rights audit.
+- The supplied CNC manifest was observed with version 1 and one HTTPS plugin-list URL. It has not been preinstalled or enabled because publisher trust and content authorization remain unverified. The existing manual repository import remains available.
+- Full home category redesign, branding assets, TV layout and release verification remain outstanding.

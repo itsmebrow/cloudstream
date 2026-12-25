@@ -158,11 +158,21 @@ object RepositoryManager {
         } else null
     }
 
+    /** Reject unsupported manifests and cap repository list fan-out. */
+    fun isSupportedManifest(repository: Repository): Boolean =
+        repository.manifestVersion == 1 && repository.pluginLists.size <= 10 &&
+            repository.pluginLists.all { url ->
+                runCatching {
+                    val uri = java.net.URI(url)
+                    uri.scheme.equals("https", ignoreCase = true) &&
+                        !uri.host.isNullOrBlank() && uri.userInfo == null
+                }.getOrDefault(false)
+            }
+
     suspend fun parseRepository(url: String): Repository? {
         return safeAsync {
-            // Take manifestVersion and such into account later
             app.get(convertRawGitUrl(url), cacheTime = 15, cacheUnit = TimeUnit.MINUTES)
-                .parsedSafe<Repository>()
+                .parsedSafe<Repository>()?.takeIf(::isSupportedManifest)
         }
     }
 

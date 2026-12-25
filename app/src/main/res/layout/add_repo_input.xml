@@ -53,8 +53,8 @@
         android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
         android:textColor="?attr/grayTextColor"
         android:textSize="15sp"
-        android:visibility="gone"
-        tools:text="Gogoanime" />
+        android:visibility="visible"
+        android:text="@string/cineflix_repository_safety" />
 
     <LinearLayout
         android:layout_width="match_parent"

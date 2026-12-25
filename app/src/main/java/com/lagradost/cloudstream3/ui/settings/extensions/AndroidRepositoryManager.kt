@@ -90,7 +90,7 @@ object AndroidRepositoryManager : RepositoryManager {
              *
              * Note that this list is on all verified repos = 1, as pluginLists is a list of lists
              * */
-            require(parsedRepository.pluginLists.size <= 10)
+            require(com.lagradost.cloudstream3.plugins.RepositoryManager.isSupportedManifest(parsedRepository)) { "Unsupported repository manifest or plugin-list URL" }
 
             /** Add this as a new repository -> replaces the old data with new icon,name and description */
             addRepository(
