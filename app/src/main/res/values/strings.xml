@@ -31,6 +31,7 @@
     <string name="cineflix_category_movie">Movie</string>
     <string name="cineflix_category_series">Series</string>
     <string name="cineflix_category_anime">Anime</string>
+    <string name="cineflix_category_asian">Asian</string>
     <string name="cineflix_no_category_provider">No matching enabled provider. Check Extensions and provider language settings.</string>
     <string name="cineflix_choose_provider">Choose a provider</string>
     <string name="cineflix_repository_safety">Only add repositories you trust and are authorized to use. Extensions run code inside this app.</string>

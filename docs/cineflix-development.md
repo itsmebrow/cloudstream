@@ -24,3 +24,7 @@ Mobile fixed Home/Movie/Indian/Asian/Anime/Western tabs route to already enabled
 ## Phase 3 correction
 
 The mobile category bar now has exactly Home, Movie, Series, Anime. Series matches TV series and Asian drama provider capabilities. Removed Indian, Asian and Western tabs and language-based routing. Provider-level matching remains distinct from filtering each title. No build was requested.
+
+## Phase 3 category update
+
+Final requested mobile tab order: Home, Movie, Series, Anime, Asian. Asian matches providers declaring AsianDrama. Existing Series mapping is retained. No APK build requested.
