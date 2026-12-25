@@ -747,6 +747,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
     override fun onBindingCreated(binding: FragmentHomeBinding) {
         context?.let { HomeChildItemAdapter.updatePosterSize(it) }
         bindCineFlixCategories(binding)
+        binding.root.findViewById<View>(R.id.cineflix_global_search)?.setOnClickListener {
+            activity.navigate(R.id.navigation_search)
+        }
         (activity as? ComponentActivity)?.attachBackPressedCallback("HomeFragment_BackPress") {
             handleTvBackPress(this)
         }

@@ -38,16 +38,16 @@
             android:id="@+id/nav_view"
             android:layout_height="@dimen/nav_view_height"
             android:layout_width="0dp"
-            app:labelVisibilityMode="unlabeled"
-            android:background="?attr/primaryGrayBackground"
+            app:labelVisibilityMode="labeled"
+            android:background="@color/black"
 
-            app:itemIconTint="@color/item_select_color"
-            app:itemTextColor="@color/item_select_color"
+            app:itemIconTint="@color/cineflix_nav_color"
+            app:itemTextColor="@color/cineflix_nav_color"
 
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
-            app:menu="@menu/bottom_nav_menu" />
+            app:menu="@menu/cineflix_mobile_nav_menu" />
 
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/nav_host_fragment"

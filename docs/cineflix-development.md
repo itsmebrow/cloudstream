@@ -28,3 +28,7 @@ The mobile category bar now has exactly Home, Movie, Series, Anime. Series match
 ## Phase 3 category update
 
 Final requested mobile tab order: Home, Movie, Series, Anime, Asian. Asian matches providers declaring AsianDrama. Existing Series mapping is retained. No APK build requested.
+
+## Phase 4
+
+Mobile bottom navigation uses Home, Downloads, My List and Profile; Profile opens existing settings until the profile screen is redesigned. Global search is a fixed Home action and search deep links navigate directly. Existing TV rail menu is untouched. The mobile hero uses a single title and hides the logo/tags, poster titles and row headings are compact, and the detail title is one line. No player, Firebase, extension activation, or release changes. Runtime and compile checks remain outstanding.

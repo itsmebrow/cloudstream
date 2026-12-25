@@ -349,12 +349,10 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                                 logError(t)
                                 query
                             }
-                        // Use both navigation views to support both layouts.
-                        // It might be better to use the QuickSearch.
-                        activity?.findViewById<BottomNavigationView>(R.id.nav_view)?.selectedItemId =
-                            R.id.navigation_search
-                        activity?.findViewById<NavigationRailView>(R.id.nav_rail_view)?.selectedItemId =
-                            R.id.navigation_search
+                        // Search is a top action on mobile, not a bottom menu item.
+                        activity.navigate(R.id.navigation_search, Bundle().apply {
+                            putString(SearchFragment.SEARCH_QUERY, nextSearchQuery)
+                        })
                     } else if (safeURI(str)?.scheme == APP_STRING_PLAYER) {
                         val uri = str.toUri()
                         // "cloudstreamplayer:x" and "cloudstreamplayer:/x" have no authority, and
