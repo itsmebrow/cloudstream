@@ -2068,6 +2068,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
 
         // Start the download queue
         DownloadQueueManager.init(this)
+        com.lagradost.cloudstream3.cineflix.CineFlixCloud.checkStartupConfig(this)
     }
 
     /** Biometric stuff **/

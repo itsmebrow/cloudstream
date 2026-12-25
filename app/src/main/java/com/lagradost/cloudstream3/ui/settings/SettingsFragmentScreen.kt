@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -274,6 +275,14 @@ object SettingsFragmentScreen : Screen {
                     }
                 }
 
+                val cloudContext = LocalContext.current
+                if (com.lagradost.cloudstream3.cineflix.CineFlixCloud.hasSession(cloudContext)) {
+                    TextButton(onClick = {
+                        com.lagradost.cloudstream3.cineflix.CineFlixCloud.signOut(cloudContext)
+                    }, modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium)) {
+                        Text(stringResource(R.string.cineflix_sign_out))
+                    }
+                }
                 Spacer(modifier = Modifier.height(MaterialTheme.padding.small))
                 SettingsSearch(textFieldState = textFieldState)
                 Spacer(modifier = Modifier.height(MaterialTheme.padding.small))

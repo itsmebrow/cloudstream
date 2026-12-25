@@ -40,6 +40,7 @@ class AccountSelectActivity2 : FragmentActivity(), BiometricCallback {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (com.lagradost.cloudstream3.cineflix.CineFlixCloud.requireLogin(this)) return
 
         // Are we editing and coming from MainActivity?
         val isEditingFromMainActivity = intent.getBooleanExtra(IS_EDITING_FROM_MAIN_ACTIVITY, false)

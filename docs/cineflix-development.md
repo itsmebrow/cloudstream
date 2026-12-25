@@ -44,3 +44,7 @@ On phone Details, the normal in-app Play action now opens the existing Generator
 ## Phase 7
 
 Phone search suggestions are disabled and their visibility guarded; search submission, provider filtering and history remain intact. Mobile search layout uses a compact black header with a weighted search field. Phone downloads hide the large storage panel, show a Downloads heading and retain existing progress, queue and deletion behavior. Profile/Settings gets a heading and local profile presentation in XML and Compose. No new authentication, Firebase, device limits or download engine changes. No build/runtime validation performed.
+
+## Phase 8
+
+Firebase Auth and Realtime Database SDKs, a launcher login gate, email/password sign-in and sign-up, Firebase anonymous guest authentication, Compose profile sign-out, and a one-shot authenticated startup notice/minimum version reader were added. Firebase configuration is deliberately absent. Unconfigured debug builds may use local profiles; unconfigured release launches are blocked. Updates open this fork's release page; no automatic APK installer or backend-enforced device limits are implemented. See docs/cineflix-firebase.md. Existing production CineFlix backend is untouched. Compile/runtime and security testing remain pending.
