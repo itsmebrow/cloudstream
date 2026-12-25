@@ -188,9 +188,35 @@
     </FrameLayout>
 
     <FrameLayout
+            android:id="@+id/cineflix_episode_host"
+            android:layout_width="match_parent"
+            android:layout_height="220dp"
+            android:background="@color/black"
+            android:visibility="gone">
+
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/cineflix_episode_container"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <ImageButton
+            android:id="@+id/cineflix_episode_fullscreen"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="top|end"
+            android:layout_marginEnd="4dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cineflix_fullscreen"
+            android:padding="12dp"
+            android:src="@drawable/baseline_fullscreen_24"
+            app:tint="@color/white" />
+    </FrameLayout>
+
+    <FrameLayout
             android:id="@+id/result_main_holder"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="0dp"
+            android:layout_weight="1">
 
         <com.discord.panels.OverlappingPanelsLayout
                 android:id="@+id/result_overlapping_panels"

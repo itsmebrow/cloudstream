@@ -199,6 +199,8 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
     protected var isShowing: Boolean = false
 
     protected var playerHostView: PlayerView? = null
+    protected open val useInlineEpisodePlayer: Boolean = false
+    protected open fun openInlineEpisodePlayer(args: Bundle): Boolean = false
 
     open fun updateUIVisibility() {}
 
@@ -340,6 +342,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         }
 
         updateUIEvent -= ::updateUI
+        viewModel.inlinePlaybackRequest = null
         playerHostView?.release()
         playerBinding = null
         resultBinding?.resultScroll?.setOnClickListener(null)
@@ -450,17 +453,23 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
             }
         )
 
-        // Set up trailer player
+        // On phones the real episode player is the only active playback host.
         val ctx = context ?: return
-        playerHostView = PlayerView(ctx)
-        playerHostView?.player = player
-        playerHostView?.hasPipModeSupport = hasPipModeSupport
-        playerHostView?.callbacks = this
-        playerHostView?.bindViews(binding.root)
-        playerBinding = binding.root.findViewById<View?>(R.id.player_holder)?.let {
-            TrailerCustomLayoutBinding.bind(it)
+        if (useInlineEpisodePlayer) {
+            viewModel.inlinePlaybackRequest = ::openInlineEpisodePlayer
+            binding.fragmentResult.resultSmallscreenHolder.isVisible = false
+            binding.fragmentResult.resultPosterBackgroundHolder.isVisible = true
+        } else {
+            playerHostView = PlayerView(ctx)
+            playerHostView?.player = player
+            playerHostView?.hasPipModeSupport = hasPipModeSupport
+            playerHostView?.callbacks = this
+            playerHostView?.bindViews(binding.root)
+            playerBinding = binding.root.findViewById<View?>(R.id.player_holder)?.let {
+                TrailerCustomLayoutBinding.bind(it)
+            }
+            playerHostView?.initialize()
         }
-        playerHostView?.initialize()
 
         // ===== setup =====
         val storedData = getStoredData() ?: return
@@ -1105,7 +1114,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         }
 
         observe(viewModel.trailers) { trailers ->
-            setTrailers(trailers.flatMap { it.mirros }) // I don't care about subtitles yet!
+            if (!useInlineEpisodePlayer) setTrailers(trailers.flatMap { it.mirros })
         }
 
         observe(syncModel.synced) { list ->

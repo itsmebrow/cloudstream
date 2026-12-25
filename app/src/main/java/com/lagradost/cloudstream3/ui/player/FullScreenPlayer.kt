@@ -460,8 +460,35 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
         }
     }
 
+    private val inlineHost: InlineEpisodePlayerHost?
+        get() = parentFragment as? InlineEpisodePlayerHost
+
+    /** Only the display changes. Never reload or replace the current player here. */
+    fun syncInlineDisplayMode() {
+        val host = inlineHost ?: return
+        val full = host.inlinePlayerExpanded
+        lockRotation = full
+        playerHostView?.isFullScreen = full
+        if (full) playerHostView?.enterFullscreen { updateOrientation() }
+        else playerHostView?.exitFullscreen()
+        playerHostView?.requestUpdateBrightnessOverlayOnNextLayout()
+    }
+
+    protected fun closePlaybackDestination() {
+        val host = inlineHost
+        if (host != null) host.closeInlinePlayer()
+        else activity?.popCurrentPage("FullScreenPlayer")
+    }
+
+    private fun handleDisplayBack() {
+        val host = inlineHost
+        if (host?.inlinePlayerExpanded == true) host.setInlinePlayerExpanded(false)
+        else closePlaybackDestination()
+    }
+
     override fun onResume() {
-        playerHostView?.enterFullscreen { updateOrientation() }
+        if (inlineHost != null) syncInlineDisplayMode()
+        else playerHostView?.enterFullscreen { updateOrientation() }
         setupKeyEventListener()
         playerHostView?.verifyVolume()
         activity?.attachBackPressedCallback("FullScreenPlayer") {
@@ -476,7 +503,7 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
                 // netflix capture back and hide ~monke
                 onClickChange()
             } else {
-                activity?.popCurrentPage("FullScreenPlayer")
+                handleDisplayBack()
             }
         }
         playerHostView?.requestUpdateBrightnessOverlayOnNextLayout()
@@ -1394,8 +1421,10 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
 
         super.onBindingCreated(binding, savedInstanceState)
 
-        // This player is always full-screen; tell PlayerView so volume-key handling is active.
-        playerHostView?.isFullScreen = true
+        // A child of Details starts inline, but keeps the same PlayerView and IPlayer.
+        val full = inlineHost?.inlinePlayerExpanded ?: true
+        lockRotation = full
+        playerHostView?.isFullScreen = full
 
         // Wire up the snap-hint outline view and schedule brightness overlay bounds update
         playerHostView?.videoOutline = playerBinding?.videoOutline
@@ -1573,7 +1602,7 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
 
             playerGoBack.setOnClickListener {
                 onPlayerInteraction()
-                activity?.popCurrentPage("FullScreenPlayer")
+                handleDisplayBack()
             }
 
             playerSourcesBtt.setOnClickListener {

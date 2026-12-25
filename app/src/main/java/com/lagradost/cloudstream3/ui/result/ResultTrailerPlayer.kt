@@ -5,7 +5,13 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
+import com.lagradost.cloudstream3.ui.player.GeneratorPlayer
+import com.lagradost.cloudstream3.ui.player.InlineEpisodePlayerHost
+import com.lagradost.cloudstream3.ui.settings.Globals.PHONE
+import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
 import android.widget.FrameLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.isGone
@@ -23,7 +29,70 @@ import com.lagradost.cloudstream3.utils.BackPressedCallbackHelper.attachBackPres
 import com.lagradost.cloudstream3.utils.BackPressedCallbackHelper.detachBackPressedCallback
 import com.lagradost.cloudstream3.utils.UIHelper.fixSystemBarsPadding
 
-class ResultTrailerPlayer : ResultFragmentPhone() {
+class ResultTrailerPlayer : ResultFragmentPhone(), InlineEpisodePlayerHost {
+    override val useInlineEpisodePlayer: Boolean
+        get() = isLayout(PHONE)
+
+    override var inlinePlayerExpanded = false
+        private set
+
+    override fun openInlineEpisodePlayer(args: Bundle): Boolean {
+        val b = binding ?: return false
+        if (!useInlineEpisodePlayer || childFragmentManager.isStateSaved) return false
+        // An explicit new episode may replace the old one; display changes never do.
+        inlinePlayerExpanded = false
+        b.cineflixEpisodeHost.isVisible = true
+        applyInlineHostLayout()
+        val fragment = GeneratorPlayer().apply { arguments = args }
+        childFragmentManager.beginTransaction()
+            .replace(R.id.cineflix_episode_container, fragment, EPISODE_PLAYER_TAG)
+            .commitNow()
+        return true
+    }
+
+    private fun inlinePlayer(): GeneratorPlayer? =
+        childFragmentManager.findFragmentByTag(EPISODE_PLAYER_TAG) as? GeneratorPlayer
+
+    private fun applyInlineHostLayout() {
+        val b = binding ?: return
+        val expanded = inlinePlayerExpanded
+        b.resultTopBar.isVisible = !expanded
+        b.resultMainHolder.isVisible = !expanded
+        b.cineflixEpisodeHost.layoutParams = (b.cineflixEpisodeHost.layoutParams as LinearLayout.LayoutParams).apply {
+            height = if (expanded) ViewGroup.LayoutParams.MATCH_PARENT else
+                (b.root.resources.displayMetrics.widthPixels * 9 / 16)
+        }
+        b.cineflixEpisodeFullscreen.setImageResource(
+            if (expanded) R.drawable.baseline_fullscreen_exit_24 else R.drawable.baseline_fullscreen_24
+        )
+        b.cineflixEpisodeFullscreen.contentDescription = getString(
+            if (expanded) R.string.cineflix_exit_fullscreen else R.string.cineflix_fullscreen
+        )
+        fixLayout(b.root)
+    }
+
+    override fun setInlinePlayerExpanded(expanded: Boolean) {
+        if (inlinePlayer() == null || inlinePlayerExpanded == expanded) return
+        inlinePlayerExpanded = expanded
+        applyInlineHostLayout()
+        inlinePlayer()?.syncInlineDisplayMode()
+    }
+
+    override fun closeInlinePlayer() {
+        if (childFragmentManager.isStateSaved) return
+        val fragment = inlinePlayer() ?: return
+        if (inlinePlayerExpanded) setInlinePlayerExpanded(false)
+        childFragmentManager.beginTransaction().remove(fragment).commit()
+        binding?.cineflixEpisodeHost?.isVisible = false
+    }
+
+    override fun fixLayout(view: View) {
+        if (useInlineEpisodePlayer && inlinePlayerExpanded) {
+            ViewCompat.setOnApplyWindowInsetsListener(view, null)
+            view.setPadding(0, 0, 0, 0)
+        } else super.fixLayout(view)
+    }
+
 
     override var lockRotation = false
     override var isFullScreenPlayer = false
@@ -31,6 +100,7 @@ class ResultTrailerPlayer : ResultFragmentPhone() {
 
     companion object {
         const val TAG = "ResultTrailerPlayer"
+        private const val EPISODE_PLAYER_TAG = "cineflix_inline_episode"
     }
 
     private var playerWidthHeight: Pair<Int, Int>? = null
@@ -77,6 +147,10 @@ class ResultTrailerPlayer : ResultFragmentPhone() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        if (useInlineEpisodePlayer) {
+            applyInlineHostLayout()
+            return
+        }
         uiReset()
         fixPlayerSize()
     }
@@ -236,8 +310,23 @@ class ResultTrailerPlayer : ResultFragmentPhone() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("cineflix_inline_expanded", inlinePlayerExpanded)
+        super.onSaveInstanceState(outState)
+    }
+
     override fun onBindingCreated(binding: FragmentResultSwipeBinding, savedInstanceState: Bundle?) {
         super.onBindingCreated(binding, savedInstanceState)
+
+        if (useInlineEpisodePlayer) {
+            inlinePlayerExpanded = savedInstanceState?.getBoolean("cineflix_inline_expanded") == true
+            binding.cineflixEpisodeHost.isVisible = inlinePlayer() != null
+            binding.cineflixEpisodeFullscreen.setOnClickListener {
+                setInlinePlayerExpanded(!inlinePlayerExpanded)
+            }
+            applyInlineHostLayout()
+            return
+        }
 
         playerHostView?.videoOutline = playerBinding?.videoOutline
         playerHostView?.requestUpdateBrightnessOverlayOnNextLayout()

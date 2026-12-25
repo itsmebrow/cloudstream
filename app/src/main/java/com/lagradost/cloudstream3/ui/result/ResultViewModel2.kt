@@ -2,6 +2,7 @@ package com.lagradost.cloudstream3.ui.result
 
 import android.app.Activity
 import android.content.Context
+import android.os.Bundle
 import android.content.DialogInterface
 import android.util.Log
 import android.widget.Toast
@@ -454,6 +455,9 @@ data class ExtractedTrailerData(
 )
 
 class ResultViewModel2 : ViewModel() {
+    // Bound only while the mobile Details view exists. TV and other callers use navigation.
+    var inlinePlaybackRequest: ((Bundle) -> Boolean)? = null
+
     private var currentResponse: LoadResponse? = null
     var EPISODE_RANGE_SIZE: Int = 20
     fun clear() {
@@ -1562,12 +1566,10 @@ class ResultViewModel2 : ViewModel() {
                         callback = {},
                         subtitleCallback = {})
                 } else {
-                    activity?.navigate(
-                        R.id.global_to_navigation_player,
-                        GeneratorPlayer.newInstance(
-                            generator, index,list
-                        )
-                    )
+                    val args = GeneratorPlayer.newInstance(generator, index, list)
+                    if (inlinePlaybackRequest?.invoke(args) != true) {
+                        activity?.navigate(R.id.global_to_navigation_player, args)
+                    }
                 }
             }
 

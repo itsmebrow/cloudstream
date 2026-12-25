@@ -36,3 +36,7 @@ Mobile bottom navigation uses Home, Downloads, My List and Profile; Profile open
 ## Phase 5
 
 Mobile Details uses a larger backdrop, collapsible four-line synopsis, hidden cast section and compact episode typography. Mobile player controls use a smaller play/pause icon and scrubber, a clearer progress bar and explicit source/quality and audio/track labels. Existing controls, click handlers, source selection, playback and TV player layout are retained. No build or runtime verification was performed.
+
+## Phase 6 — shared episode playback host
+
+On phone Details, the normal in-app Play action now opens the existing GeneratorPlayer as one child fragment. The mini/fullscreen action resizes the parent host and hides/shows surrounding details without replacing that child or invoking loadLinks/loadLink. Phone trailer initialization is skipped to avoid parallel playback. TV and standalone playback remain on the existing navigation path. Back from fullscreen collapses the same host; closing inline playback removes the child. Rotation, state restoration, errors, audio/subtitle continuity and UI compatibility require compile and device verification. This is not an autoplay-on-open change; existing Play/auto-resume actions are routed to inline playback.
