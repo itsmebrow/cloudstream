@@ -71,8 +71,11 @@
 
             <TextView
                 android:id="@+id/download_header_title"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textSize="15sp"
                 android:textColor="?attr/textColor"
                 android:textStyle="bold"
                 tools:text="Perfect Run" />
@@ -82,6 +85,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="?attr/grayTextColor"
+                android:textSize="12sp"
                 tools:text="1 episode | 285MB" />
         </LinearLayout>
 

@@ -40,3 +40,7 @@ Mobile Details uses a larger backdrop, collapsible four-line synopsis, hidden ca
 ## Phase 6 — shared episode playback host
 
 On phone Details, the normal in-app Play action now opens the existing GeneratorPlayer as one child fragment. The mini/fullscreen action resizes the parent host and hides/shows surrounding details without replacing that child or invoking loadLinks/loadLink. Phone trailer initialization is skipped to avoid parallel playback. TV and standalone playback remain on the existing navigation path. Back from fullscreen collapses the same host; closing inline playback removes the child. Rotation, state restoration, errors, audio/subtitle continuity and UI compatibility require compile and device verification. This is not an autoplay-on-open change; existing Play/auto-resume actions are routed to inline playback.
+
+## Phase 7
+
+Phone search suggestions are disabled and their visibility guarded; search submission, provider filtering and history remain intact. Mobile search layout uses a compact black header with a weighted search field. Phone downloads hide the large storage panel, show a Downloads heading and retain existing progress, queue and deletion behavior. Profile/Settings gets a heading and local profile presentation in XML and Compose. No new authentication, Firebase, device limits or download engine changes. No build/runtime validation performed.

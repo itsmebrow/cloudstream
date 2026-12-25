@@ -222,6 +222,11 @@ object SettingsFragmentScreen : Screen {
         Scaffold { _ ->
             Column(modifier = Modifier.verticalScroll(outerListState)) {
                 Spacer(modifier = Modifier.height(MaterialTheme.padding.small))
+                Text(
+                    text = stringResource(R.string.cineflix_nav_profile),
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium),
+                )
 
                 val default = DataStoreHelper.getDefaultAccount(
                     LocalContext.current
@@ -263,7 +268,7 @@ object SettingsFragmentScreen : Screen {
                             style = MaterialTheme.typography.titleLarge,
                         )
                         Text(
-                            text = stringResource(R.string.title_settings),
+                            text = stringResource(R.string.cineflix_manage_local_profile),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }

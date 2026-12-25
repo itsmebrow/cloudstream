@@ -18,6 +18,16 @@
             android:gravity="center_vertical"
             android:orientation="vertical">
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="20dp"
+                android:text="@string/cineflix_nav_profile"
+                android:textColor="?attr/textColor"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
             <LinearLayout
                 android:id="@+id/settings_profile"
                 android:layout_width="match_parent"
@@ -52,7 +62,7 @@
                     android:paddingEnd="10dp"
                     android:textColor="?attr/textColor"
                     android:textSize="18sp"
-                    android:textStyle="normal"
+                    android:textStyle="bold"
                     tools:text="Quick Brown Fox" />
             </LinearLayout>
 

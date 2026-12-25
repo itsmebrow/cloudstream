@@ -30,6 +30,7 @@
     <string name="app_name">CineFlix</string>
     <string name="cineflix_nav_list">My List</string>
     <string name="cineflix_nav_profile">Profile</string>
+    <string name="cineflix_manage_local_profile">Manage local profile</string>
     <string name="cineflix_fullscreen">Fullscreen</string>
     <string name="cineflix_exit_fullscreen">Exit fullscreen</string>
     <string name="cineflix_player_sources">Sources &amp; Quality</string>

@@ -409,7 +409,7 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
 
         val settingsManager = context?.let { PreferenceManager.getDefaultSharedPreferences(it) }
         val isAdvancedSearch = settingsManager?.getBoolean("advanced_search", true) ?: true
-        val isSearchSuggestionsEnabled = settingsManager?.getBoolean("search_suggestions_enabled", true) ?: true
+        val isSearchSuggestionsEnabled = !isLayout(PHONE) && (settingsManager?.getBoolean("search_suggestions_enabled", true) ?: true)
 
         selectedSearchTypes = DataStoreHelper.searchPreferenceTags.toMutableList()
 
@@ -678,9 +678,9 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
 
         // Observe search suggestions
         observe(searchViewModel.searchSuggestions) { suggestions ->
-            val hasSuggestions = suggestions.isNotEmpty()
+            val hasSuggestions = isSearchSuggestionsEnabled && suggestions.isNotEmpty()
             binding.searchSuggestionsRecycler.isVisible = hasSuggestions
-            (binding.searchSuggestionsRecycler.adapter as? SearchSuggestionAdapter?)?.submitList(suggestions)
+            (binding.searchSuggestionsRecycler.adapter as? SearchSuggestionAdapter?)?.submitList(if (hasSuggestions) suggestions else emptyList())
 
             // On non-phone layouts, redirect focus and handle back button
             if (!isLayout(PHONE)) {

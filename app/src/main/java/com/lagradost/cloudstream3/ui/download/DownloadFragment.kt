@@ -86,6 +86,10 @@ class DownloadFragment : BaseFragment<FragmentDownloadsBinding>(
 
     override fun onBindingCreated(binding: FragmentDownloadsBinding) {
         hideKeyboard()
+        val compactDownloads = !isLayout(TV or EMULATOR)
+        binding.downloadStorageAppbar.isGone = compactDownloads
+        binding.cineflixDownloadsTitle.isVisible = compactDownloads
+        if (compactDownloads) binding.downloadLoadingBytes.stopShimmer()
         binding.downloadAppbar.setAppBarNoScrollFlagsOnTV()
         binding.downloadDeleteAppbar.setAppBarNoScrollFlagsOnTV()
 
@@ -129,7 +133,7 @@ class DownloadFragment : BaseFragment<FragmentDownloadsBinding>(
             )
 
             val hasBytes = it > 0
-            if (hasBytes) {
+            if (hasBytes || compactDownloads) {
                 binding.downloadLoadingBytes.stopShimmer()
             } else binding.downloadLoadingBytes.startShimmer()
 
