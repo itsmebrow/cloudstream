@@ -5,8 +5,8 @@
     android:id="@+id/episode_holder"
 
     android:layout_width="match_parent"
-    android:layout_height="50dp"
-    android:layout_marginBottom="5dp"
+    android:layout_height="54dp"
+    android:layout_marginBottom="6dp"
 
     android:nextFocusRight="@id/download_button"
     app:cardBackgroundColor="@color/transparent"
@@ -87,7 +87,7 @@
             android:layout_gravity="center_vertical"
             android:layout_marginStart="10dp"
             android:layout_marginEnd="50dp"
-            android:ellipsize="marquee"
+            android:ellipsize="end"
 
             android:gravity="center_vertical"
             android:marqueeRepeatLimit="0"
@@ -96,6 +96,7 @@
             android:singleLine="true"
 
             android:textColor="?attr/textColor"
+            android:textSize="14sp"
             tools:text="Episode 1" />
 
         <com.lagradost.cloudstream3.ui.download.button.PieFetchButton

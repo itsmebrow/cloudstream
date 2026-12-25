@@ -245,7 +245,9 @@
                         android:layout_height="wrap_content"
                         android:gravity="center">
                         <TextView
-                            android:maxLines="2"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="16sp"
                             android:id="@+id/player_video_title"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -491,8 +493,8 @@
 
                     <ImageView
                         android:id="@+id/player_pause_play"
-                        android:layout_width="70dp"
-                        android:layout_height="70dp"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
                         android:layout_gravity="center"
                         android:background="@drawable/video_tap_button"
                         android:nextFocusLeft="@id/player_rew"
@@ -775,15 +777,15 @@
                         android:layout_width="0dp"
                         android:layout_height="30dp"
                         android:layout_weight="1"
-                        app:bar_height="2dp"
+                        app:bar_height="3dp"
                         app:layout_constraintBottom_toBottomOf="@id/exo_position"
                         app:layout_constraintEnd_toStartOf="@id/exo_duration"
                         app:layout_constraintStart_toEndOf="@+id/exo_position"
                         app:played_color="?attr/colorPrimary"
 
                         app:scrubber_color="?attr/colorPrimary"
-                        app:scrubber_dragged_size="26dp"
-                        app:scrubber_enabled_size="24dp"
+                        app:scrubber_dragged_size="16dp"
+                        app:scrubber_enabled_size="12dp"
                         app:unplayed_color="@color/videoProgress" />
 
                     <TextView
@@ -851,11 +853,11 @@
 
                     <LinearLayout
                         android:layout_width="wrap_content"
-                        android:layout_height="60dp"
+                        android:layout_height="52dp"
                         android:gravity="center"
                         android:orientation="horizontal"
-                        android:paddingTop="10dp"
-                        android:paddingBottom="10dp">
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp">
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/player_lock"
@@ -914,22 +916,24 @@
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/player_sources_btt"
                                 style="@style/VideoButton"
+                                android:contentDescription="@string/cineflix_player_sources"
                                 android:layout_height="40dp"
 
                                 android:nextFocusLeft="@id/player_subtitle_offset_btt"
                                 android:nextFocusRight="@id/player_tracks_btt"
-                                android:text="@string/video_source"
+                                android:text="@string/cineflix_player_sources"
                                 app:icon="@drawable/ic_baseline_playlist_play_24" />
 
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/player_tracks_btt"
                                 style="@style/VideoButton"
+                                android:contentDescription="@string/cineflix_player_tracks"
                                 android:layout_height="40dp"
 
                                 android:nextFocusLeft="@id/player_sources_btt"
                                 android:nextFocusRight="@id/player_compressor_btt"
-                                android:text="@string/tracks"
+                                android:text="@string/cineflix_player_tracks"
                                 app:icon="@drawable/ic_baseline_equalizer_24" />
 
                             <com.google.android.material.button.MaterialButton

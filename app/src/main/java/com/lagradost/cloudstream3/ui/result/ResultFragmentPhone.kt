@@ -957,7 +957,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                     resultMetaRating.setText(d.ratingText)
                     resultMetaStatus.setText(d.onGoingText)
                     resultMetaContentRating.setText(d.contentRatingText)
-                    resultCastText.setText(d.actorsText)
+                    resultCastText.isGone = true
                     resultNextAiring.setText(d.nextAiringEpisode)
                     resultNextAiringTime.setText(d.nextAiringDate)
                     resultPoster.loadImage(d.posterImage, headers = d.posterHeaders) {
@@ -994,7 +994,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                             isExpanded = !isExpanded
                             maxLines = if (isExpanded) {
                                 Integer.MAX_VALUE
-                            } else 10
+                            } else 4
                         }
                     }
 
@@ -1003,15 +1003,8 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                     resultComingSoon.isVisible = d.comingSoon
                     resultDataHolder.isGone = d.comingSoon
 
-                    val prefs =
-                        androidx.preference.PreferenceManager.getDefaultSharedPreferences(root.context)
-                    val showCast = prefs.getBoolean(
-                        root.context.getString(R.string.show_cast_in_details_key),
-                        true
-                    )
-
-                    resultCastItems.isGone = !showCast || d.actors.isNullOrEmpty()
-                    (resultCastItems.adapter as? ActorAdaptor)?.submitList(if (showCast) d.actors else emptyList())
+                    resultCastItems.isGone = true
+                    (resultCastItems.adapter as? ActorAdaptor)?.submitList(emptyList())
 
                     if (d.contentRatingText == null) {
                         // If there is no rating to display, we don't want an empty gap

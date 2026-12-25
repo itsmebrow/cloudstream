@@ -32,3 +32,7 @@ Final requested mobile tab order: Home, Movie, Series, Anime, Asian. Asian match
 ## Phase 4
 
 Mobile bottom navigation uses Home, Downloads, My List and Profile; Profile opens existing settings until the profile screen is redesigned. Global search is a fixed Home action and search deep links navigate directly. Existing TV rail menu is untouched. The mobile hero uses a single title and hides the logo/tags, poster titles and row headings are compact, and the detail title is one line. No player, Firebase, extension activation, or release changes. Runtime and compile checks remain outstanding.
+
+## Phase 5
+
+Mobile Details uses a larger backdrop, collapsible four-line synopsis, hidden cast section and compact episode typography. Mobile player controls use a smaller play/pause icon and scrubber, a clearer progress bar and explicit source/quality and audio/track labels. Existing controls, click handlers, source selection, playback and TV player layout are retained. No build or runtime verification was performed.
