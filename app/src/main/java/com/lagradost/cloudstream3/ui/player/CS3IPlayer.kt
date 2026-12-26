@@ -180,6 +180,7 @@ class CS3IPlayer : IPlayer {
     private var currentLink: ExtractorLink? = null
     private var currentDownloadedFile: ExtractorUri? = null
     private var hasUsedFirstRender = false
+    private var networkRecoveryAttempts = 0
 
     /** Loads the previews of the current link, once it plays */
     private var pendingPreview: (() -> Unit)? = null
@@ -769,6 +770,7 @@ class CS3IPlayer : IPlayer {
     }
 
     override fun setPlaybackSpeed(speed: Float) {
+        if (!speed.isFinite() || speed <= 0f) return
         exoPlayer?.setPlaybackSpeed(speed)
         playBackSpeed = speed
     }
@@ -915,10 +917,10 @@ class CS3IPlayer : IPlayer {
 
             val source = if (interceptor == null) {
                 if (engine == null) {
-                    Log.d(TAG, "Using DefaultHttpDataSource for $link")
+                    Log.d(TAG, "Using DefaultHttpDataSource")
                     OkHttpDataSource.Factory(app.baseClient).setUserAgent(userAgent)
                 } else {
-                    Log.d(TAG, "Using CronetDataSource for $link")
+                    Log.d(TAG, "Using CronetDataSource")
                     CronetDataSource.Factory(engine, Executors.newSingleThreadExecutor())
                         .setUserAgent(userAgent)
                         .setConnectionTimeoutMs(CRONET_TIMEOUT_MS)
@@ -927,7 +929,7 @@ class CS3IPlayer : IPlayer {
                         .setHandleSetCookieRequests(true)
                 }
             } else {
-                Log.d(TAG, "Using OkHttpDataSource for $link")
+                Log.d(TAG, "Using OkHttpDataSource")
                 val client = app.baseClient.newBuilder()
                     .addInterceptor(interceptor)
                     .build()
@@ -1402,12 +1404,19 @@ class CS3IPlayer : IPlayer {
                             true
                         )
                         .setBufferDurationsMs(
-                            DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
-                            if (videoBufferMs <= 0) {
-                                DefaultLoadControl.DEFAULT_MAX_BUFFER_MS
-                            } else {
-                                videoBufferMs.toInt()
-                            },
+                            if (videoBufferMs <= 0) DefaultLoadControl.DEFAULT_MIN_BUFFER_MS
+                            else minOf(
+                                DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
+                                videoBufferMs.coerceIn(
+                                    DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS.toLong(),
+                                    Int.MAX_VALUE.toLong()
+                                ).toInt()
+                            ),
+                            if (videoBufferMs <= 0) DefaultLoadControl.DEFAULT_MAX_BUFFER_MS
+                            else videoBufferMs.coerceIn(
+                                DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS.toLong(),
+                                Int.MAX_VALUE.toLong()
+                            ).toInt(),
                             DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS,
                             DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS
                         ).build()
@@ -1566,6 +1575,7 @@ class CS3IPlayer : IPlayer {
         val tunnelingEnabled = settings.player.tunneledPlayback.get()
         try {
             hasUsedFirstRender = false
+            networkRecoveryAttempts = 0
 
             val playWhenReady = if (settings.player.startPaused.get()) {
                 false
@@ -1722,8 +1732,11 @@ class CS3IPlayer : IPlayer {
                     // allow playing the buffer without internet. The duration alone does not tell:
                     // a HLS playlist gives it before any of the video has loaded.
                     when {
-                        error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED
-                                && exoPlayer?.duration != TIME_UNSET && hasUsedFirstRender -> {
+                        (error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
+                            error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT)
+                                && exoPlayer?.duration != TIME_UNSET && hasUsedFirstRender &&
+                                networkRecoveryAttempts < 2 -> {
+                            networkRecoveryAttempts++
                             exoPlayer?.prepare()
                         }
 
@@ -1767,6 +1780,7 @@ class CS3IPlayer : IPlayer {
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     super.onIsPlayingChanged(isPlaying)
                     if (isPlaying) {
+                        networkRecoveryAttempts = 0
                         event(RequestAudioFocusEvent())
                         onRenderFirst()
                     }
@@ -1983,7 +1997,7 @@ class CS3IPlayer : IPlayer {
     @SuppressLint("UnsafeOptInUsageError")
     @MainThread
     private fun loadOnlinePlayer(context: Context, link: ExtractorLink, retry: Boolean = false) {
-        Log.i(TAG, "loadOnlinePlayer $link")
+        Log.i(TAG, "loadOnlinePlayer")
         try {
             val mime = when (link.type) {
                 ExtractorLinkType.M3U8 -> MimeTypes.APPLICATION_M3U8

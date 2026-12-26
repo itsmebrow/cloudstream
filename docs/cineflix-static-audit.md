@@ -21,3 +21,7 @@ Release blockers:
 ## Minimum Android version correction
 
 Per the user's explicit direction, the shared minimum SDK is now API 24 (Android 7.0). Restored Firebase BoM 35.3.0, which is listed in the official Android release notes (https://firebase.google.com/support/release-notes/android). This supersedes the earlier API 23 compatibility pin. Player lifecycle fixes and existing features remain unchanged. No APK build or compile verification performed.
+
+## Player source and buffering audit
+
+Fixed automatic fallback to exclude failed sources even when failed sources are visible in the manual picker; wrap to another eligible unfailed source. Guard auto-start against hidden/failed candidates and fix filtered-list indexing when copying a source URL. Close the player destination rather than the parent Details page when sources are exhausted. Cancel the previous extractor verifier when releasing playback. Clamp configured buffer durations to valid Media3 ranges and cap consecutive post-start network recovery attempts to two before fallback, resetting when playback resumes. Reject invalid playback speeds and reduce sensitive stream logging in the edited paths (not a comprehensive log audit). Existing source-priority profiles, manual track choices, bandwidth-adaptive HLS/DASH and engine remain in place; no new universal 4K-first, speed benchmark or seamless cross-source quality switching is claimed. Shared engine corrections also affect TV playback; no TV-specific layout/feature changes. Compile and device verification pending. No APK built.

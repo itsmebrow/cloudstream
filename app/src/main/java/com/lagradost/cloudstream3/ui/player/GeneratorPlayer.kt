@@ -1166,7 +1166,7 @@ class GeneratorPlayer : FullScreenPlayer() {
                         }
 
                         providerList.setOnItemLongClickListener { _, _, position, _ ->
-                            sortedLinks.getOrNull(position)?.link?.first?.url?.let {
+                            filteredLinks.getOrNull(position)?.link?.first?.url?.let {
                                 clipboardHelper(
                                     txt(R.string.video_source),
                                     it
@@ -1585,22 +1585,13 @@ class GeneratorPlayer : FullScreenPlayer() {
             viewModel.modifyState { this.addError(link) }
         }
 
-        val currentUrl =
-            currentSelectedLink?.let { it.first?.url ?: it.second?.uri?.toString() } ?: "unknown"
-        val headers = currentSelectedLink?.first?.headers?.toString() ?: "none"
-        val referer = currentSelectedLink?.first?.referer ?: "none"
-        Log.e(
-            TAG,
-            "playerError: $currentSelectedLink, " +
-                    "type=${exception::class.qualifiedName}, " +
-                    "message=${exception.message}, url=$currentUrl, headers=$headers, " +
-                    "referer=$referer, position=${player.getPosition() ?: "unknown"}, " +
-                    "duration=${player.getDuration() ?: "unknown"}, " +
-                    "isPlaying=${player.getIsPlaying()}", exception
-        )
-
+        // Do not log signed stream URLs, request headers or raw exception messages.
+        Log.e(TAG, "Playback error: ${exception::class.simpleName}; position=${player.getPosition()}")
         if (!hasNextMirror()) {
             viewModel.forceClearCache = true
+            // Close the player destination, not the enclosing mobile Details page.
+            noLinksFound()
+            return
         }
         super.playerError(exception)
     }
@@ -1635,7 +1626,9 @@ class GeneratorPlayer : FullScreenPlayer() {
 
         val links = viewModel.state.sortLinks(currentQualityProfile)
 
-        val firstAvailableLink = links.firstOrNull { it.shouldUseLink }?.link
+        val firstAvailableLink = links.firstOrNull {
+            it.shouldUseLink && it.link !in viewModel.state.erroredLinks
+        }?.link
         if (firstAvailableLink == null) {
             noLinksFound()
             return
@@ -1712,11 +1705,15 @@ class GeneratorPlayer : FullScreenPlayer() {
     }
 
     private fun getNextLink(): DisplayLink? {
-        val links = viewModel.state.sortLinks(currentQualityProfile)
+        val state = viewModel.state
+        val links = state.sortLinks(currentQualityProfile)
         val currentIndex = links.indexOfFirst { it.link == currentSelectedLink }
-        val nextPotentialLink =
-            links.withIndex().firstOrNull { it.index > currentIndex && it.value.shouldUseLink }
-        return nextPotentialLink?.value
+        // The user's "show failed sources" option controls visibility, not automatic retries.
+        // A manually selected source may be near the end; wrap once to unused sources.
+        fun eligible(item: DisplayLink) = item.shouldUseLink &&
+            item.link != currentSelectedLink && item.link !in state.erroredLinks
+        return links.drop(currentIndex + 1).firstOrNull(::eligible)
+            ?: links.take(currentIndex.coerceAtLeast(0)).firstOrNull(::eligible)
     }
 
     override fun hasNextMirror(): Boolean {
@@ -2396,6 +2393,8 @@ class GeneratorPlayer : FullScreenPlayer() {
 
     @MainThread
     fun releasePlayer() {
+        currentVerifyLink?.cancel()
+        currentVerifyLink = null
         player.release()
         resetSkipButton()
         lastRecordedPosition = 0L
@@ -2569,9 +2568,9 @@ class GeneratorPlayer : FullScreenPlayer() {
             }
 
             safe {
-                if (!isPlayerActive.get() && viewModel.state.links.any { link ->
-                        getLinkPriority(currentQualityProfile, link.first) >=
-                                QualityDataHelper.AUTO_SKIP_PRIORITY
+                if (!isPlayerActive.get() && sortedLinks.any {
+                        it.shouldUseLink && it.link !in viewModel.state.erroredLinks &&
+                            it.priority >= QualityDataHelper.AUTO_SKIP_PRIORITY
                     }
                 ) {
                     startPlayer()
