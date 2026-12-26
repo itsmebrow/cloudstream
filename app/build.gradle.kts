@@ -229,6 +229,7 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-database")
+    implementation("com.google.firebase:firebase-functions")
     implementation(libs.core.ktx)
     implementation(libs.activity.ktx)
     implementation(libs.annotation)

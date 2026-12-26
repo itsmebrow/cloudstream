@@ -48,3 +48,7 @@ Phone search suggestions are disabled and their visibility guarded; search submi
 ## Phase 8
 
 Firebase Auth and Realtime Database SDKs, a launcher login gate, email/password sign-in and sign-up, Firebase anonymous guest authentication, Compose profile sign-out, and a one-shot authenticated startup notice/minimum version reader were added. Firebase configuration is deliberately absent. Unconfigured debug builds may use local profiles; unconfigured release launches are blocked. Updates open this fork's release page; no automatic APK installer or backend-enforced device limits are implemented. See docs/cineflix-firebase.md. Existing production CineFlix backend is untouched. Compile/runtime and security testing remain pending.
+
+## Phase 9
+
+Added optional device registration client and Profile management dialog, plus undeployed authenticated/App Check protected Firebase callable functions with atomic per-account registration quotas (two mobile and one TV). This is inventory only: removal is not remote logout or access revocation. Startup calls require publicConfig.devicesEnabled=true. TV title, synopsis and seekbar presentation refined without changing remote navigation. TV QR pairing is specified in backend/firebase/README.md but intentionally not implemented or enabled. App Check, Firebase deployment, tests and actual device access controls remain pending.

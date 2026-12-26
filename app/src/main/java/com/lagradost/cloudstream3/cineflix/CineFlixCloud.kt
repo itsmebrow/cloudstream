@@ -136,6 +136,9 @@ object CineFlixCloud {
         ref.get().addOnCompleteListener(activity) { task ->
             if (!task.isSuccessful || activity.isFinishing || activity.isDestroyed) return@addOnCompleteListener
             val data = task.result ?: return@addOnCompleteListener
+            if (data.child("devicesEnabled").value == true) {
+                CineFlixDevices.registerOnStartup(activity)
+            }
             val minimum = (data.child("minimumVersionCode").value as? Number)?.toLong() ?: 0L
             if (!BuildConfig.DEBUG && minimum > BuildConfig.VERSION_CODE.toLong()) {
                 AlertDialog.Builder(activity)

@@ -1,0 +1,14 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "publicConfig": {
+      ".read": "auth != null",
+      ".write": false
+    },
+    "deviceRegistrations": {
+      ".read": false,
+      ".write": false
+    }
+  }
+}

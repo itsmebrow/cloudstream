@@ -36,6 +36,13 @@
     <string name="cineflix_email">Email</string>
     <string name="cineflix_password">Password</string>
     <string name="cineflix_sign_out">Sign out</string>
+    <string name="cineflix_devices">Manage devices</string>
+    <string name="cineflix_devices_unavailable">Device service unavailable. Check your connection or contact the administrator.</string>
+    <string name="cineflix_devices_limit">Device registration limit reached. Remove an old registered device to continue registration.</string>
+    <string name="cineflix_devices_empty">No registered devices.</string>
+    <string name="cineflix_device_current">This device</string>
+    <string name="cineflix_device_remove">Remove registration</string>
+    <string name="cineflix_device_remove_description">Remove this device from the registration list? This does not sign it out remotely.</string>
     <string name="cineflix_auth_failed">Unable to authenticate. Check your details and connection.</string>
     <string name="cineflix_auth_fields">Enter an email and a password of at least 6 characters.</string>
     <string name="cineflix_cloud_unconfigured">Cloud configuration is missing. Contact the app administrator.</string>

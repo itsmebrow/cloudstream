@@ -947,7 +947,7 @@
                         android:layout_width="0dp"
                         android:layout_height="30dp"
                         android:layout_weight="1"
-                        app:bar_height="2dp"
+                        app:bar_height="3dp"
                         app:layout_constraintBottom_toBottomOf="@id/exo_position"
                         app:layout_constraintEnd_toStartOf="@id/exo_duration"
                         app:layout_constraintStart_toEndOf="@+id/exo_position"
@@ -1114,7 +1114,7 @@
                             android:nextFocusUp="@id/player_pause_play"
                             android:nextFocusDown="@id/player_tracks_btt"
 
-                            android:text="@string/video_source"
+                            android:text="@string/cineflix_player_sources"
                             app:icon="@drawable/ic_baseline_playlist_play_24" />
 
                         <com.google.android.material.button.MaterialButton
@@ -1124,7 +1124,7 @@
                             android:nextFocusRight="@id/player_compressor_btt"
                             android:nextFocusUp="@id/player_pause_play"
                             android:nextFocusDown="@id/player_compressor_btt"
-                            android:text="@string/tracks"
+                            android:text="@string/cineflix_player_tracks"
                             app:icon="@drawable/ic_baseline_equalizer_24" />
 
                         <com.google.android.material.button.MaterialButton

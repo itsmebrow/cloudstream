@@ -278,6 +278,11 @@ object SettingsFragmentScreen : Screen {
                 val cloudContext = LocalContext.current
                 if (com.lagradost.cloudstream3.cineflix.CineFlixCloud.hasSession(cloudContext)) {
                     TextButton(onClick = {
+                        activity?.let { com.lagradost.cloudstream3.cineflix.CineFlixDevices.show(it) }
+                    }, modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium)) {
+                        Text(stringResource(R.string.cineflix_devices))
+                    }
+                    TextButton(onClick = {
                         com.lagradost.cloudstream3.cineflix.CineFlixCloud.signOut(cloudContext)
                     }, modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium)) {
                         Text(stringResource(R.string.cineflix_sign_out))
