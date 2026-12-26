@@ -229,3 +229,5 @@ fabric.properties
 
 # Local Firebase client configuration (variant specific)
 /app/src/*/res/values/cineflix_firebase_config.xml
+
+/backend/firebase/admin-web/config.js

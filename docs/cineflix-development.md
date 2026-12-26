@@ -72,3 +72,7 @@ Reused the existing CineFlix mobile launcher artwork from itsmebrow/Cineflix (re
 ## Independent build preparation
 
 Added a dedicated opt-in StableDebug workflow and optional variant-specific Firebase configuration generation. No upstream signing credentials or release publication. No APK build requested or started; the next explicitly authorized build can use a development-branch commit with [build-debug]. Actual compilation, SDK dependency resolution, configured cloud authentication and device checks remain outstanding.
+
+## Online admin foundation
+
+Independent static admin dashboard, server-verified custom claim and App Check, validated transactional online settings, user pagination, non-admin enable/disable, and per-user device inventory. Startup maintenance handling added; notice and force update preserved. Not deployed; actual Firebase Web and Android config, App Check and administrator role setup required. No live metrics or unsupported feature toggles. No APK build triggered.

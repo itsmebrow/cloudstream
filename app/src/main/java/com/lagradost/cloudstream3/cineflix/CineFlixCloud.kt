@@ -184,6 +184,19 @@ object CineFlixCloud {
                             }
                         return@withResumed
                     }
+                    val maintenance = data.child("maintenance")
+                    if (maintenance.child("enabled").value == true) {
+                        val message = (maintenance.child("message").value as? String)
+                            ?.take(500)?.takeIf { it.isNotBlank() }
+                            ?: activity.getString(R.string.cineflix_maintenance_message)
+                        AlertDialog.Builder(activity)
+                            .setTitle(R.string.cineflix_maintenance_title)
+                            .setMessage(message)
+                            .setCancelable(false)
+                            .setPositiveButton(android.R.string.ok) { _, _ -> activity.finishAffinity() }
+                            .show()
+                        return@withResumed
+                    }
                     if (data.child("devicesEnabled").value == true) {
                         CineFlixDevices.registerOnStartup(activity)
                     }
