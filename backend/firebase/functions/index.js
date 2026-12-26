@@ -4,7 +4,7 @@ const { initializeApp } = require("firebase-admin/app");
 const { getDatabase } = require("firebase-admin/database");
 initializeApp();
 const options = { region: "us-central1", enforceAppCheck: true, maxInstances: 5, timeoutSeconds: 15 };
-const LIMITS = { mobile: 2 };
+const LIMITS = { mobile: 2, tv: 1 };
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 function accountRef(request) {
   if (!request.auth) throw new HttpsError("unauthenticated", "Sign in required.");
@@ -49,3 +49,4 @@ exports.removeDevice = onCall(options, async request => {
   return { removed: true };
 });
 
+Object.assign(exports, require("./pairing"));

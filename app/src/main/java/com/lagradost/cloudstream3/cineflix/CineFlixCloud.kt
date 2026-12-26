@@ -65,6 +65,11 @@ object CineFlixCloud {
             addView(email)
             addView(password)
         }
+        val pairButton = android.widget.Button(activity).apply {
+            setText(R.string.cineflix_pair_tv)
+            visibility = if (CineFlixPairing.enabled(activity) && com.lagradost.cloudstream3.ui.settings.Globals.isLayout(com.lagradost.cloudstream3.ui.settings.Globals.TV)) android.view.View.VISIBLE else android.view.View.GONE
+        }
+        fields.addView(pairButton)
         val dialog = AlertDialog.Builder(activity)
             .setTitle(R.string.cineflix_login)
             .setView(fields)
@@ -73,11 +78,16 @@ object CineFlixCloud {
             .setNegativeButton(R.string.cineflix_signup, null)
             .setNeutralButton(R.string.cineflix_guest, null)
             .create()
+        pairButton.setOnClickListener {
+            dialog.dismiss()
+            CineFlixPairing.showTv(activity, auth)
+        }
         dialog.setOnShowListener {
             val buttons = listOf(
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE),
                 dialog.getButton(AlertDialog.BUTTON_NEGATIVE),
-                dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
+                dialog.getButton(AlertDialog.BUTTON_NEUTRAL),
+                pairButton
             )
             fun submit(task: () -> Task<AuthResult>) {
                 buttons.forEach { it.isEnabled = false }
