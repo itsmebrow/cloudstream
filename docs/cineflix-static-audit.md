@@ -17,3 +17,7 @@ Release blockers:
 - Corrected the fork prerelease package lookup. Routed episode UI launch through the main dispatcher and rejected invalid episode indexes. Guarded nullable generator keys and invalid restored sessions, deferred closing until after the fragment transaction, and removed generator map entries when their fragment is removed. Restoring the same playback after process death remains unsupported.
 - Corrected inline fullscreen UI restoration when no child player exists. No playback engine or TV-specific functionality changed.
 - No build, lint, device test or measured performance benchmark. Firebase setup, App Check, extension trust and true per-device session enforcement remain pending.
+
+## Minimum Android version correction
+
+Per the user's explicit direction, the shared minimum SDK is now API 24 (Android 7.0). Restored Firebase BoM 35.3.0, which is listed in the official Android release notes (https://firebase.google.com/support/release-notes/android). This supersedes the earlier API 23 compatibility pin. Player lifecycle fixes and existing features remain unchanged. No APK build or compile verification performed.

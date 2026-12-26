@@ -14,7 +14,7 @@ The app uses Firebase's default resource-based initialization. Supply a local ap
 </resources>
 ```
 
-These are placeholders, not active configuration. Alternatively wire the official Google services Gradle plugin and variant-matched google-services.json; do not use both approaches. Do not add admin keys or passwords. Unconfigured debug builds use local profiles; unconfigured release launcher is blocked. Verify SDK compatibility on Android 23+ and TV hardware.
+These are placeholders, not active configuration. Alternatively wire the official Google services Gradle plugin and variant-matched google-services.json; do not use both approaches. Do not add admin keys or passwords. Unconfigured debug builds use local profiles; unconfigured release launcher is blocked. Verify SDK compatibility on Android 24+ and TV hardware.
 
 ## Realtime Database
 

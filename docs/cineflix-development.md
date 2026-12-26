@@ -56,3 +56,7 @@ Added optional device registration client and Profile management dialog, plus un
 ## Phase 10
 
 Staged gated TV pairing client and server, phone approval and QR containing a public code, email verification prompt, one-time exchange, server registration quota, rate limits and expiry cleanup. Firebase configuration and App Check remain release blockers. Static audit is scoped to the added auth/device/player paths, not a complete repository security or compile audit. No APK or deployment.
+
+## Minimum Android version correction
+
+Per the user's explicit direction, the shared minimum SDK is now API 24 (Android 7.0). Restored Firebase BoM 35.3.0, which is listed in the official Android release notes (https://firebase.google.com/support/release-notes/android). This supersedes the earlier API 23 compatibility pin. Player lifecycle fixes and existing features remain unchanged. No APK build or compile verification performed.

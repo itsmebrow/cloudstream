@@ -226,8 +226,8 @@ dependencies {
     androidTestImplementation(libs.kotlin.test)
 
     // Android Core & Lifecycle
-    // 35.x raises Firebase minSdk to 24; keep the existing Android API 23 floor.
-    implementation(platform("com.google.firebase:firebase-bom:34.19.0"))
+    // Android 7.0 (API 24) is the minimum supported version.
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-database")
     implementation("com.google.firebase:firebase-functions")
