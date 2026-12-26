@@ -265,8 +265,11 @@ class HomeViewModel : ViewModel() {
                     "Expand called when not needed"
                 }
 
+                if (!current.hasNext) return current
+                val pageIndex = mainPage.indexOfFirst { it.name == name }
+                if (pageIndex < 0) return current
                 val nextPage = current.currentPage + 1
-                val next = getMainPage(nextPage, mainPage.indexOfFirst { it.name == name })
+                val next = getMainPage(nextPage, pageIndex)
                 if (generation != loadGeneration.get()) return null
                 if (next is Resource.Success) {
                     next.value.filterNotNull().forEach { main ->
@@ -514,6 +517,9 @@ class HomeViewModel : ViewModel() {
     }
 
     override fun onCleared() {
+        loadGeneration.incrementAndGet()
+        onGoingLoad?.cancel()
+        addJob?.cancel()
         MainActivity.bookmarksUpdatedEvent -= ::bookmarksUpdated
         MainActivity.afterPluginsLoadedEvent -= ::afterPluginsLoaded
         MainActivity.mainPluginsLoadedEvent -= ::afterMainPluginsLoaded

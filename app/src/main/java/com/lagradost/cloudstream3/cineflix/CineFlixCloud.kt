@@ -36,6 +36,7 @@ object CineFlixCloud {
         val auth = auth(activity)
         if (auth == null) {
             if (BuildConfig.DEBUG) return false
+            showLoginBackground(activity)
             AlertDialog.Builder(activity)
                 .setTitle(R.string.cineflix_login)
                 .setMessage(R.string.cineflix_cloud_unconfigured)
@@ -45,6 +46,7 @@ object CineFlixCloud {
             return true
         }
         if (auth.currentUser != null) return false
+        showLoginBackground(activity)
 
         val density = activity.resources.displayMetrics.density
         val email = EditText(activity).apply {
@@ -92,7 +94,9 @@ object CineFlixCloud {
             fun submit(task: () -> Task<AuthResult>) {
                 buttons.forEach { it.isEnabled = false }
                 try {
-                    task().addOnCompleteListener(activity) { result ->
+                    // Activity-scoped listeners are removed at onStop, leaving the form disabled.
+                    // Keep the completion callback across background/resume and reject destroyed hosts.
+                    task().addOnCompleteListener { result ->
                         if (activity.isFinishing || activity.isDestroyed) return@addOnCompleteListener
                         if (result.isSuccessful && auth.currentUser != null) {
                             password.text?.clear()
@@ -126,6 +130,13 @@ object CineFlixCloud {
         }
         dialog.show()
         return true
+    }
+
+    private fun showLoginBackground(activity: Activity) {
+        // Provide a real first content frame so the platform splash can dismiss before login.
+        activity.setContentView(android.widget.FrameLayout(activity).apply {
+            setBackgroundColor(android.graphics.Color.BLACK)
+        })
     }
 
     fun signOut(context: Context) {
