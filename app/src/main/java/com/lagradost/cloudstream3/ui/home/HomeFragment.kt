@@ -639,6 +639,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         val ctx = row.context
         row.removeAllViews()
         val density = ctx.resources.displayMetrics.density
+        selectedCategory = homeViewModel.cineflixCategory
         val tabs = linkedMapOf<CineFlixHomeCategory, TextView>()
         fun refreshSelection() {
             tabs.forEach { (category, view) ->
@@ -651,9 +652,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         fun choose(category: CineFlixHomeCategory, provider: MainAPI) {
             selectedCategory = category
             refreshSelection()
-            if (currentApiName != provider.name) {
-                homeViewModel.loadAndCancel(provider.name, fromUI = true)
-            }
+            homeViewModel.selectCineFlixCategory(category, provider.name)
             binding.homeMasterRecycler.scrollToPosition(0)
         }
         for (category in CineFlixHomeCategory.values()) {
@@ -673,12 +672,18 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                     if (category == CineFlixHomeCategory.HOME) {
                         selectedCategory = category
                         refreshSelection()
+                        homeViewModel.selectCineFlixCategory(category, currentApiName ?: DataStoreHelper.currentHomePage)
                         binding.homeMasterRecycler.scrollToPosition(0)
                     } else {
                         val providers = ctx.filterProviderByPreferredMedia()
                             .filter(category::matches)
                             .distinctBy { it.name }
                             .sortedBy { it.name.lowercase() }
+                        val currentProvider = providers.firstOrNull { it.name == currentApiName }
+                        if (currentProvider != null) {
+                            choose(category, currentProvider)
+                            return@setOnClickListener
+                        }
                         when (providers.size) {
                             0 -> showToast(R.string.cineflix_no_category_provider, Toast.LENGTH_SHORT)
                             1 -> choose(category, providers.first())

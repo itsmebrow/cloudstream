@@ -60,3 +60,7 @@ Staged gated TV pairing client and server, phone approval and QR containing a pu
 ## Minimum Android version correction
 
 Per the user's explicit direction, the shared minimum SDK is now API 24 (Android 7.0). Restored Firebase BoM 35.3.0, which is listed in the official Android release notes (https://firebase.google.com/support/release-notes/android). This supersedes the earlier API 23 compatibility pin. Player lifecycle fixes and existing features remain unchanged. No APK build or compile verification performed.
+
+## Mobile repository and Home improvements
+
+The phone extension setup offers an explicit CNC repository import with a trust prompt; manifest format was checked against the user-provided URL. No automatic extension installation, provider code audit, playback validation, or change to the prebuilt repository list. Phone Home category selection prefers an already compatible provider and filters titles by their declared TvType, including pagination and hero candidates. The provider still determines which catalog is available; no global aggregation or inference for missing type metadata. Publish mobile catalog rows before hero detail loads, deduplicate pagination, guard stale results and repeated hero expansion, and correct wrapped repository URL normalization. Shared setup sizing and shared pagination safety fixes also benefit upstream layouts; no TV-specific feature changes. Compile/runtime and performance measurements pending. No APK build.

@@ -31,6 +31,7 @@ import com.lagradost.cloudstream3.ui.quicksearch.QuickSearchFragment
 import com.lagradost.cloudstream3.ui.search.SEARCH_ACTION_FOCUSED
 import com.lagradost.cloudstream3.ui.search.SearchClickCallback
 import com.lagradost.cloudstream3.ui.search.SearchHelper
+import com.lagradost.cloudstream3.ui.settings.Globals.PHONE
 import com.lagradost.cloudstream3.ui.settings.Globals.TV
 import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
 import com.lagradost.cloudstream3.utils.AppContextUtils.addProgramsToContinueWatching
@@ -209,13 +210,31 @@ class HomeViewModel : ViewModel() {
         _bookmarks.postValue(Pair(true, list))
     }
 
+    @Volatile
+    internal var cineflixCategory = CineFlixHomeCategory.HOME
+        private set
+
+    internal fun selectCineFlixCategory(category: CineFlixHomeCategory, providerName: String?) {
+        val changed = cineflixCategory != category
+        cineflixCategory = category
+        if (changed || apiName.value != providerName) {
+            loadAndCancel(providerName, forceReload = true, fromUI = true)
+        }
+    }
+
+    private fun categoryList(list: HomePageList, category: CineFlixHomeCategory): HomePageList =
+        if (category == CineFlixHomeCategory.HOME) list
+        else list.copy(list = list.list.filter { category.matchesType(it.type) })
+
     private var onGoingLoad: Job? = null
+    private val loadGeneration = java.util.concurrent.atomic.AtomicLong(0)
     private var isCurrentlyLoadingName: String? = null
     private fun loadAndCancel(api: MainAPI) {
         //println("loaded ${api.name}")
         onGoingLoad?.cancel()
         isCurrentlyLoadingName = api.name
-        onGoingLoad = load(api)
+        val generation = loadGeneration.incrementAndGet()
+        onGoingLoad = load(api, generation)
     }
 
     data class ExpandableHomepageList(
@@ -232,11 +251,14 @@ class HomeViewModel : ViewModel() {
     val lock: MutableSet<String> = mutableSetOf()
 
     suspend fun expandAndReturn(name: String): ExpandableHomepageList? {
-        if (lock.contains(name)) return null
-        lock += name
-
+        val generation = loadGeneration.get()
+        val category = cineflixCategory
+        val lockKey = "$generation:$name"
+        synchronized(lock) { if (!lock.add(lockKey)) return null }
+        try {
         repo?.apply {
             waitForHomeDelay()
+            if (generation != loadGeneration.get()) return null
 
             expandable[name]?.let { current ->
                 debugAssert({ !current.hasNext }) {
@@ -245,6 +267,7 @@ class HomeViewModel : ViewModel() {
 
                 val nextPage = current.currentPage + 1
                 val next = getMainPage(nextPage, mainPage.indexOfFirst { it.name == name })
+                if (generation != loadGeneration.get()) return null
                 if (next is Resource.Success) {
                     next.value.filterNotNull().forEach { main ->
                         main.items.forEach { newList ->
@@ -257,8 +280,10 @@ class HomeViewModel : ViewModel() {
                                     "Expanded contained an item that was previously already in the list\n${list.name} = ${this.list.list}\n${newList.name} = ${newList.list}"
                                 }
 
-                                this.list.list += newList.list
-                                this.list.list.distinctBy { it.url } // just to be sure we are not adding the same shit for some reason
+                                val filtered = context?.filterHomePageListByFilmQuality(newList) ?: newList
+                                this.list = this.list.copy(
+                                    list = CopyOnWriteArrayList((this.list.list + categoryList(filtered, category).list).distinctBy { it.url })
+                                )
                             } ?: debugWarning {
                                 "Expanded an item not in main load named $key, current list is ${expandable.keys}"
                             }
@@ -268,12 +293,13 @@ class HomeViewModel : ViewModel() {
                     current.hasNext = false
                 }
             }
-            _page.postValue(Resource.Success(expandable))
+            if (generation == loadGeneration.get()) _page.postValue(Resource.Success(expandable.toMap()))
         }
 
-        lock -= name
-
-        return expandable[name]
+        return if (generation == loadGeneration.get()) expandable[name] else null
+        } finally {
+            synchronized(lock) { lock.remove(lockKey) }
+        }
     }
 
     // this is soo over engineered, but idk how I can make it clean without making the main api harder to use :pensive:
@@ -294,7 +320,7 @@ class HomeViewModel : ViewModel() {
         for (searchResponse in shuffledList) {
             if (!alreadyAdded.contains(searchResponse.url)) {
                 addItems.add(searchResponse)
-                previewResponsesAdded.add(searchResponse.url)
+                alreadyAdded.add(searchResponse.url)
                 if (++count >= size) {
                     break
                 }
@@ -310,13 +336,28 @@ class HomeViewModel : ViewModel() {
 
     private var addJob: Job? = null
     fun loadMoreHomeScrollResponses() {
+        if (onGoingLoad?.isActive == true || addJob?.isActive == true) return
+        val generation = loadGeneration.get()
         addJob = ioSafe {
-            updatePreviewResponses(previewResponses, previewResponsesAdded, currentShuffledList, 1)
-            _preview.postValue(Resource.Success((previewResponsesAdded.size < currentShuffledList.size) to previewResponses))
+            val next = previewResponses.toMutableList()
+            val added = previewResponsesAdded.toMutableSet()
+            updatePreviewResponses(next, added, currentShuffledList, 1)
+            if (generation == loadGeneration.get()) {
+                previewResponses.clear()
+                previewResponses.addAll(next)
+                previewResponsesAdded.clear()
+                previewResponsesAdded.addAll(added)
+                _preview.postValue(Resource.Success((added.size < currentShuffledList.size) to next.toList()))
+            }
         }
     }
 
-    private fun load(api: MainAPI): Job = ioSafe {
+    private fun load(api: MainAPI, generation: Long): Job = ioSafe {
+        if (generation != loadGeneration.get()) return@ioSafe
+        val category = if (isLayout(PHONE) && cineflixCategory.matches(api)) cineflixCategory else CineFlixHomeCategory.HOME
+        if (isLayout(PHONE)) cineflixCategory = category
+        addJob?.cancel()
+        currentShuffledList = emptyList()
         repo = //if (api != null) {
             APIRepository(api)
         //} else {
@@ -340,12 +381,14 @@ class HomeViewModel : ViewModel() {
 
         when (val data = repo?.getMainPage(1, null)) {
             is Resource.Success -> {
+                if (generation != loadGeneration.get()) return@ioSafe
                 try {
                     expandable.clear()
                     data.value.forEach { home ->
                         home?.items?.forEach { list ->
-                            val filteredList =
-                                context?.filterHomePageListByFilmQuality(list) ?: list
+                            val qualityFiltered = context?.filterHomePageListByFilmQuality(list) ?: list
+                            val filteredList = categoryList(qualityFiltered, category)
+                            // Keep an empty paginated row eligible for later pages, but do not mix media types.
                             expandable[list.name] =
                                 ExpandableHomepageList(
                                     filteredList.copy(
@@ -357,8 +400,10 @@ class HomeViewModel : ViewModel() {
                         }
                     }
 
-                    val items = data.value.mapNotNull { it?.items }.flatten()
+                    val items = expandable.values.map { it.list }
 
+                    // Rows are ready; on mobile do not block the catalog on three detail requests.
+                    if (isLayout(PHONE)) _page.postValue(Resource.Success(expandable.toMap()))
 
                     previewResponses.clear()
                     previewResponsesAdded.clear()
@@ -375,13 +420,12 @@ class HomeViewModel : ViewModel() {
                                 context?.filterSearchResultByFilmQuality(currentList.shuffled())
                                     ?: currentList.shuffled()
 
-                            updatePreviewResponses(
-                                previewResponses,
-                                previewResponsesAdded,
-                                randomItems,
-                                3
-                            )
-
+                            val nextPreview = mutableListOf<LoadResponse>()
+                            val nextAdded = mutableSetOf<String>()
+                            updatePreviewResponses(nextPreview, nextAdded, randomItems, 3)
+                            if (generation != loadGeneration.get()) return@ioSafe
+                            previewResponses.addAll(nextPreview)
+                            previewResponsesAdded.addAll(nextAdded)
                             _randomItems.postValue(randomItems)
                             currentShuffledList = randomItems
                         }
@@ -394,16 +438,23 @@ class HomeViewModel : ViewModel() {
                             )
                         )
                     } else {
-                        _preview.postValue(Resource.Success((previewResponsesAdded.size < currentShuffledList.size) to previewResponses))
+                        _preview.postValue(Resource.Success((previewResponsesAdded.size < currentShuffledList.size) to previewResponses.toList()))
                     }
-                    _page.postValue(Resource.Success(expandable))
+                    if (!isLayout(PHONE)) _page.postValue(Resource.Success(expandable.toMap()))
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (e: Exception) {
-                    _randomItems.postValue(emptyList())
+                    if (generation == loadGeneration.get()) {
+                        _randomItems.postValue(emptyList())
+                        _preview.postValue(Resource.Failure(false, "Unable to load preview"))
+                        _page.postValue(Resource.Success(expandable.toMap()))
+                    }
                     logError(e)
                 }
             }
 
             is Resource.Failure -> {
+                if (generation != loadGeneration.get()) return@ioSafe
                 @Suppress("UNNECESSARY_NOT_NULL_ASSERTION")
                 _page.postValue(data!!)
                 @Suppress("UNNECESSARY_NOT_NULL_ASSERTION")
@@ -412,7 +463,7 @@ class HomeViewModel : ViewModel() {
 
             else -> Unit
         }
-        isCurrentlyLoadingName = null
+        if (generation == loadGeneration.get()) isCurrentlyLoadingName = null
     }
 
     fun click(callback: SearchClickCallback) {
@@ -512,7 +563,7 @@ class HomeViewModel : ViewModel() {
 
             // if we don't need to reload and we have a valid homepage or currently loading the same thing then return
             val currentLoading = isCurrentlyLoadingName
-            if (!forceReload && (currentPage is Resource.Success && currentPage.value.isNotEmpty() || (currentLoading != null && currentLoading == preferredApiName))) {
+            if (!forceReload && ((currentPage is Resource.Success && currentPage.value.isNotEmpty() && repo?.name == preferredApiName) || (currentLoading != null && currentLoading == preferredApiName))) {
                 return@ioSafe
             }
 

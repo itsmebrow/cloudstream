@@ -4,6 +4,15 @@ import android.os.Bundle
 import android.view.View
 import androidx.core.view.isVisible
 import androidx.navigation.fragment.findNavController
+import androidx.lifecycle.lifecycleScope
+import androidx.appcompat.app.AlertDialog
+import android.widget.Toast
+import com.lagradost.cloudstream3.ui.settings.Globals.PHONE
+import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
+import com.lagradost.cloudstream3.ui.settings.extensions.RepositoryData
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.lagradost.cloudstream3.APIHolder.apis
 import com.lagradost.cloudstream3.MainActivity.Companion.afterRepositoryLoadedEvent
 import com.lagradost.cloudstream3.R
@@ -22,6 +31,7 @@ class SetupFragmentExtensions : BaseFragment<FragmentSetupExtensionsBinding>(
 ) {
     companion object {
         const val SETUP_EXTENSION_BUNDLE_IS_SETUP = "isSetup"
+        private const val CNC_REPO = "https://raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json"
 
         /**
          * If false then this is treated a singular screen with a done button
@@ -53,6 +63,7 @@ class SetupFragmentExtensions : BaseFragment<FragmentSetupExtensionsBinding>(
             val hasRepos = repositories.isNotEmpty()
             binding?.repoRecyclerView?.isVisible = hasRepos
             binding?.blankRepoScreen?.isVisible = !hasRepos
+            binding?.cineflixAddRepository?.isVisible = isLayout(PHONE) && repositories.none { it.url == CNC_REPO }
 
             if (hasRepos) {
                 binding?.repoRecyclerView?.adapter = RepoAdapter(true, {}, {
@@ -78,6 +89,29 @@ class SetupFragmentExtensions : BaseFragment<FragmentSetupExtensionsBinding>(
                     nextBtt.setText(R.string.setup_done)
                 }
                 prevBtt.isVisible = isSetup
+                cineflixAddRepository.setOnClickListener {
+                    val ctx = context ?: return@setOnClickListener
+                    AlertDialog.Builder(ctx)
+                        .setTitle(R.string.cineflix_add_cnc_repo)
+                        .setMessage(getString(R.string.cineflix_repository_safety) + "\n\n" + CNC_REPO)
+                        .setNegativeButton(R.string.cancel, null)
+                        .setPositiveButton(R.string.cineflix_add_cnc_repo) { _, _ ->
+                            cineflixAddRepository.isEnabled = false
+                            viewLifecycleOwner.lifecycleScope.launch {
+                                try {
+                                    val added = withContext(Dispatchers.IO) {
+                                        val repo = RepositoryManager.parseRepository(CNC_REPO) ?: return@withContext false
+                                        RepositoryManager.addRepository(RepositoryData(repo.iconUrl, repo.name, CNC_REPO, repo.description))
+                                        true
+                                    }
+                                    if (added) setRepositories()
+                                    else Toast.makeText(ctx, R.string.cineflix_repo_load_failed, Toast.LENGTH_LONG).show()
+                                } finally {
+                                    this@SetupFragmentExtensions.binding?.cineflixAddRepository?.isEnabled = true
+                                }
+                            }
+                        }.show()
+                }
 
                 nextBtt.setOnClickListener {
                     // Continue setup

@@ -16,12 +16,15 @@ internal enum class CineFlixHomeCategory(val title: Int) {
         if (!provider.hasMainPage) return false
         val types = provider.supportedTypes
         if (types.none { it != TvType.NSFW }) return false
-        return when (this) {
-            HOME -> true
-            MOVIE -> TvType.Movie in types
-            SERIES -> TvType.TvSeries in types || TvType.AsianDrama in types
-            ANIME -> types.any { it in setOf(TvType.Anime, TvType.AnimeMovie, TvType.OVA) }
-            ASIAN -> TvType.AsianDrama in types
-        }
+        return types.any(::matchesType)
+    }
+
+    /** Provider capabilities alone do not classify individual titles. */
+    fun matchesType(type: TvType?): Boolean = when (this) {
+        HOME -> true
+        MOVIE -> type == TvType.Movie
+        SERIES -> type == TvType.TvSeries || type == TvType.AsianDrama
+        ANIME -> type == TvType.Anime || type == TvType.AnimeMovie || type == TvType.OVA
+        ASIAN -> type == TvType.AsianDrama
     }
 }
