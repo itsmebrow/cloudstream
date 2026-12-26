@@ -235,3 +235,5 @@ fabric.properties
 /backend/firebase/admin-dist/
 /backend/firebase/.firebase/
 /backend/firebase/.firebaserc
+
+/app/src/stableRelease/res/values/cineflix_firebase_config.xml

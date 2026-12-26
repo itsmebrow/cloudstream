@@ -84,3 +84,7 @@ Added guest-login UI switch, consent-based repository recommendations and opt-in
 ## Deployment preparation
 
 Added separate debug/release Firebase App Check providers, early app initialization, isolated admin web build with explicit project validation and public field allowlist, Cloudflare response headers and optional Firebase Hosting configuration. No project access available; no cloud resources provisioned, no deployment, no APK build. Firebase/Firestore setup, actual web/Android credentials, admin claim and app attestation verification remain required.
+
+## ModxFlix branding and package
+
+User selected ModxFlix and com.modx.flix. Updated Android identity, main English display strings, admin web branding, variant match checks, prerelease updater ID, and artifact name. Firebase project cineflix-cs registered release client; database URL missing in supplied JSON. Separate debug registration and live backend configuration required. No APK built, no production signing or deployment.

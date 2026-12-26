@@ -12,9 +12,11 @@ if not raw.strip():
 try:
     config = json.loads(raw)
     project = config["project_info"]
+    if project["project_id"] != "cineflix-cs":
+        raise ValueError("Wrong Firebase project")
     client = next(
         item for item in config["client"]
-        if item["client_info"]["android_client_info"]["package_name"] == "com.simple.cineflix.cs.debug"
+        if item["client_info"]["android_client_info"]["package_name"] == "com.modx.flix.debug"
     )
     values = {
         "google_app_id": client["client_info"]["mobilesdk_app_id"],

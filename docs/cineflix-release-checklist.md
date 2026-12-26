@@ -1,6 +1,6 @@
 # Independent CineFlix release checklist
 
-Status: not ready for public release. Android 7.0/API 24 minimum; separate package com.simple.cineflix.cs. Existing production CineFlix is untouched.
+Status: not ready for public release. Android 7.0/API 24 minimum; separate package com.modx.flix. Existing production CineFlix is untouched.
 
 - Verify dependency resolution, resource linking, manifest merging and Kotlin compilation on the development branch. When explicitly requested, use a debug variant (assembleStableDebug, confirmed stable and debug declarations in app/build.gradle.kts).
 - Verify login gate, Firebase resource configuration, App Check, notices, update prompts, device registration and extension trust. TV pairing remains disabled until configured and verified.
@@ -18,3 +18,7 @@ Use the variant application ID for the external player task affinity, guard empt
 ## Updated debug verification
 
 Requested a new opt-in StableDebug build of the accumulated stability, Firebase lifecycle and security corrections. Build success and actual device behavior must be verified separately. No production signing, publishing or backend deployment authorized.
+
+## ModxFlix identity
+
+The chosen release package is `com.modx.flix`, debug `com.modx.flix.debug`, display name ModxFlix. The separate Firebase project ID is `cineflix-cs`. The supplied Android client JSON matches release only and lacks firebase_url; create Realtime Database, download updated release JSON, and separately register the debug variant. Existing code namespace and development branch are preserved. No credentials committed and no new build or deployment performed.

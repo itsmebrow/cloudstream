@@ -5,7 +5,7 @@
     "notice": {
       "id": "welcome-1",
       "enabled": false,
-      "message": "Welcome to CineFlix."
+      "message": "Welcome to ModxFlix."
     },
     "guestLoginEnabled": true,
     "statisticsEnabled": false,

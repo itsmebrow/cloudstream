@@ -1,6 +1,6 @@
 # Independent CineFlix Firebase setup
 
-Do not reuse the existing production project or service-account keys. Create a separate Firebase project, register the Android variants (release application ID com.simple.cineflix.cs; inspect build type/flavor suffixes for other variants), and enable Email/Password and Anonymous authentication. Configure password policy, abuse protection, and quotas.
+Do not reuse the existing production project or service-account keys. Create a separate Firebase project, register the Android variants (release application ID com.modx.flix; inspect build type/flavor suffixes for other variants), and enable Email/Password and Anonymous authentication. Configure password policy, abuse protection, and quotas.
 
 The app uses Firebase's default resource-based initialization. Supply a local app/src/main/res/values/cineflix_firebase_config.xml (or variant-specific resources) using the Firebase Android app's real public client identifiers:
 
@@ -41,8 +41,12 @@ Device registration and TV pairing have draft client/server implementations (see
 
 ## Debug CI configuration
 
-The independent debug workflow can optionally read repository Actions secret CINEFLIX_DEBUG_FIREBASE_JSON, containing the standard Firebase Android google-services.json for com.simple.cineflix.cs.debug. The workflow generates variant-specific client resources from the matching client only. Do not provide any service account JSON, private key or admin credential. If absent, the debug variant runs without a cloud session using the previously implemented local profile fallback. Production configuration and App Check are still separate, unverified tasks.
+The independent debug workflow can optionally read repository Actions secret CINEFLIX_DEBUG_FIREBASE_JSON, containing the standard Firebase Android google-services.json for com.modx.flix.debug. The workflow generates variant-specific client resources from the matching client only. Do not provide any service account JSON, private key or admin credential. If absent, the debug variant runs without a cloud session using the previously implemented local profile fallback. Production configuration and App Check are still separate, unverified tasks.
 
 ## Startup delivery
 
 Read publicConfig once per MainActivity creation for the current authenticated UID. Deliver only when the host is resumed and the UID still matches. Release minimum-version enforcement takes priority over notice and device registration. A failed database read remains fail-open, and debug builds intentionally skip forced updates. This is not a server-side access control. Example initial configuration: backend/firebase/publicConfig.example.json (copy its publicConfig child to /publicConfig in the independent Firebase project). No project has been provisioned, no client configuration installed, and no database rules deployed in this pass.
+
+## ModxFlix identity
+
+The chosen release package is `com.modx.flix`, debug `com.modx.flix.debug`, display name ModxFlix. The separate Firebase project ID is `cineflix-cs`. The supplied Android client JSON matches release only and lacks firebase_url; create Realtime Database, download updated release JSON, and separately register the debug variant. Existing code namespace and development branch are preserved. No credentials committed and no new build or deployment performed.

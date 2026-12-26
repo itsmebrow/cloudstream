@@ -1,4 +1,4 @@
-name: CineFlix Debug APK
+name: ModxFlix Debug APK
 
 on:
   workflow_dispatch:
@@ -43,7 +43,7 @@ jobs:
           ./gradlew :app:assembleStableDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: CineFlix-Android-Debug
+          name: ModxFlix-Android-Debug
           path: app/build/outputs/apk/stable/debug/*.apk
           if-no-files-found: error
           retention-days: 7
