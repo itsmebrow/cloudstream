@@ -14,3 +14,7 @@ Independent CI workflow staged: .github/workflows/cineflix-debug.yml. Only expli
 ## Final static security pass
 
 Use the variant application ID for the external player task affinity, guard empty ClipData, clean up temporary extension download files even on failure, and avoid pre-deleting the existing plugin before replacement. Device registration kind must be a string. Exclude shared preferences from Android automatic cloud backup and device transfer to reduce credential-restoration risk; this also excludes other preferences from automatic backup, not the existing manual app backup feature. Manual backup contents still need review. Extensions run in the same app process and cannot be trusted merely because their manifest or checksum is valid. Cleartext media compatibility, exported local playback, broad inherited permissions, App Check configuration, extension trust and token isolation remain security review items. No release key created, no public signing workflow triggered, no performance measurements claimed. Final compile/runtime checks still outstanding.
+
+## Updated debug verification
+
+Requested a new opt-in StableDebug build of the accumulated stability, Firebase lifecycle and security corrections. Build success and actual device behavior must be verified separately. No production signing, publishing or backend deployment authorized.
