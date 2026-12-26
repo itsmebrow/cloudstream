@@ -4,7 +4,11 @@
     ".write": false,
     "publicConfig": {
       ".read": "auth != null",
-      ".write": false
+      ".write": false,
+      "guestLoginEnabled": {
+        ".read": true,
+        ".write": false
+      }
     },
     "deviceRegistrations": {
       ".read": false,

@@ -15,6 +15,9 @@ function fill(d) {
   revision = d.revision;
   $("minimum").value = d.minimumVersionCode;
   $("devicesEnabled").checked = d.devicesEnabled;
+  $("guestLoginEnabled").checked = d.guestLoginEnabled;
+  $("statisticsEnabled").checked = d.statisticsEnabled;
+  $("repositories").value = d.recommendedRepositories.join("\n");
   $("noticeEnabled").checked = d.notice.enabled;
   $("noticeId").value = d.notice.id;
   $("noticeMessage").value = d.notice.message;
@@ -89,6 +92,7 @@ try {
     const current = ++session; revision = null; pageToken = null;
     $("dashboard").hidden = true; $("devicePanel").hidden = true; $("users").replaceChildren();
     $("devices").replaceChildren(); $("save").disabled = true; $("next").disabled = true;
+    $("totalInstalls").textContent = $("activeAccounts").textContent = "—";
     $("login").hidden = !!user; $("logout").hidden = !user;
     if (!user) { status("Sign in with your administrator account."); return; }
     try {
@@ -100,6 +104,14 @@ try {
       $("account").textContent = user.email || ""; $("dashboard").hidden = false;
     } catch (e) { if (session === current) { await signOut(auth); report(e); } }
   });
+  action("statsReload", async () => {
+    const current = session;
+    const d = await call("adminGetStatistics");
+    if (current !== session) return;
+    $("totalInstalls").textContent = d.reportedInstallations.toLocaleString();
+    $("activeAccounts").textContent = d.activeAccountsToday.toLocaleString();
+    $("statsDay").textContent = "UTC date: " + d.day + " · Reported installations and unique authenticated accounts.";
+  });
   action("reload", loadConfig);
   action("usersReload", () => loadUsers());
   action("next", () => loadUsers(pageToken));
@@ -108,6 +120,8 @@ try {
     const current = session; $("save").disabled = true;
     try {
       const data = { revision, minimumVersionCode: $("minimum").valueAsNumber, devicesEnabled: $("devicesEnabled").checked,
+        guestLoginEnabled: $("guestLoginEnabled").checked, statisticsEnabled: $("statisticsEnabled").checked,
+        recommendedRepositories: $("repositories").value.split(/\r?\n/).map(v => v.trim()).filter(Boolean),
         notice: { enabled: $("noticeEnabled").checked, id: $("noticeId").value, message: $("noticeMessage").value },
         maintenance: { enabled: $("maintenanceEnabled").checked, message: $("maintenanceMessage").value } };
       if (!confirm("Save these settings to the online configuration?")) return;

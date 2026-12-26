@@ -6,6 +6,13 @@
       "id": "welcome-1",
       "enabled": false,
       "message": "Welcome to CineFlix."
+    },
+    "guestLoginEnabled": true,
+    "statisticsEnabled": false,
+    "recommendedRepositories": [],
+    "maintenance": {
+      "enabled": false,
+      "message": ""
     }
   }
 }

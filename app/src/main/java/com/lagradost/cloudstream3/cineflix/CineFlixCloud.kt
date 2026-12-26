@@ -95,8 +95,26 @@ object CineFlixCloud {
                 dialog.getButton(AlertDialog.BUTTON_NEUTRAL),
                 pairButton
             )
+            var guestAllowed = false
+            var submitting = false
+            fun refreshButtons() {
+                buttons.forEach { it.isEnabled = !submitting }
+                buttons[2].isEnabled = !submitting && guestAllowed
+                buttons[2].visibility = if (guestAllowed) android.view.View.VISIBLE else android.view.View.GONE
+            }
+            refreshButtons()
+            runCatching {
+                FirebaseDatabase.getInstance().getReference("publicConfig/guestLoginEnabled").get()
+                    .addOnCompleteListener { result ->
+                        if (activity.isFinishing || activity.isDestroyed || !dialog.isShowing) return@addOnCompleteListener
+                        guestAllowed = result.isSuccessful && result.result?.value != false
+                        refreshButtons()
+                    }
+            }
             fun submit(task: () -> Task<AuthResult>) {
-                buttons.forEach { it.isEnabled = false }
+                if (submitting) return
+                submitting = true
+                refreshButtons()
                 try {
                     // Activity-scoped listeners are removed at onStop, leaving the form disabled.
                     // Keep the completion callback across background/resume and reject destroyed hosts.
@@ -107,12 +125,14 @@ object CineFlixCloud {
                             dialog.dismiss()
                             activity.recreate()
                         } else {
-                            buttons.forEach { it.isEnabled = true }
+                            submitting = false
+                            refreshButtons()
                             Toast.makeText(activity, R.string.cineflix_auth_failed, Toast.LENGTH_LONG).show()
                         }
                     }
                 } catch (_: Exception) {
-                    buttons.forEach { it.isEnabled = true }
+                    submitting = false
+                            refreshButtons()
                     Toast.makeText(activity, R.string.cineflix_auth_failed, Toast.LENGTH_LONG).show()
                 }
             }
@@ -130,7 +150,7 @@ object CineFlixCloud {
             }
             buttons[0].setOnClickListener { emailAuth(false) }
             buttons[1].setOnClickListener { emailAuth(true) }
-            buttons[2].setOnClickListener { submit { auth.signInAnonymously() } }
+            buttons[2].setOnClickListener { if (guestAllowed) submit { auth.signInAnonymously() } }
         }
         dialog.show()
         return true
@@ -167,6 +187,10 @@ object CineFlixCloud {
                 activity.lifecycle.withResumed {
                     if (activity.isFinishing || activity.isDestroyed ||
                         auth(activity)?.currentUser?.uid != uid) return@withResumed
+                    CineFlixOnlineControls.storeRepositories(activity, data.child("recommendedRepositories"))
+                    if (data.child("statisticsEnabled").value == true) {
+                        CineFlixOnlineControls.reportOpen(activity, uid)
+                    }
                     val minimum = (data.child("minimumVersionCode").value as? Number)?.toLong() ?: 0L
                     if (!BuildConfig.DEBUG && minimum > BuildConfig.VERSION_CODE.toLong()) {
                         AlertDialog.Builder(activity)

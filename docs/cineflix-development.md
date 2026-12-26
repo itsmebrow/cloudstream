@@ -76,3 +76,7 @@ Added a dedicated opt-in StableDebug workflow and optional variant-specific Fire
 ## Online admin foundation
 
 Independent static admin dashboard, server-verified custom claim and App Check, validated transactional online settings, user pagination, non-admin enable/disable, and per-user device inventory. Startup maintenance handling added; notice and force update preserved. Not deployed; actual Firebase Web and Android config, App Check and administrator role setup required. No live metrics or unsupported feature toggles. No APK build triggered.
+
+## Additional online admin controls
+
+Added guest-login UI switch, consent-based repository recommendations and opt-in daily reported installation/account metrics using server-only Firestore records and aggregate counts. Existing guest sessions and installed extensions preserved. Requires independent project, Firestore, App Check, hosting and admin setup. Not built or deployed.

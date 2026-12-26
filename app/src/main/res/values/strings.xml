@@ -881,4 +881,5 @@
     <string name="tunneled_playback_desc">Tunneled playback may improve stuttering on 4k videos, but may also cause playback issues on unsupported devices</string>
     <string name="cineflix_maintenance_title">Maintenance</string>
     <string name="cineflix_maintenance_message">CineFlix is temporarily unavailable. Please reopen the app later.</string>
+    <string name="cineflix_recommended_repositories">Recommended repositories</string>
 </resources>

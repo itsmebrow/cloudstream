@@ -2,6 +2,7 @@
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { getAuth } = require("firebase-admin/auth");
 const { getDatabase } = require("firebase-admin/database");
+const { getFirestore } = require("firebase-admin/firestore");
 
 const options = { region: "us-central1", enforceAppCheck: true, maxInstances: 3, timeoutSeconds: 25 };
 async function requireAdmin(request) {
@@ -19,11 +20,27 @@ async function requireAdmin(request) {
 const configRef = () => getDatabase().ref("publicConfig");
 const textOk = (v, max) => typeof v === "string" && v.length <= max;
 const revisionOf = value => Number.isSafeInteger(value?.revision) && value.revision >= 0 ? value.revision : 0;
+function repositoryUrls(value) {
+  if (!Array.isArray(value) || value.length > 5) return null;
+  const urls = [];
+  for (const input of value) {
+    if (typeof input !== "string" || input.length > 500) return null;
+    try {
+      const u = new URL(input.trim());
+      if (u.protocol !== "https:" || !u.hostname || u.username || u.password || u.hash) return null;
+      urls.push(u.href);
+    } catch { return null; }
+  }
+  return [...new Set(urls)];
+}
 function configView(value) {
   return {
     revision: revisionOf(value),
     minimumVersionCode: Number.isSafeInteger(value?.minimumVersionCode) ? value.minimumVersionCode : 0,
     devicesEnabled: value?.devicesEnabled === true,
+    guestLoginEnabled: value?.guestLoginEnabled !== false,
+    statisticsEnabled: value?.statisticsEnabled === true,
+    recommendedRepositories: repositoryUrls(value?.recommendedRepositories || []) || [],
     notice: { enabled: value?.notice?.enabled === true, id: value?.notice?.id || "", message: value?.notice?.message || "" },
     maintenance: { enabled: value?.maintenance?.enabled === true, message: value?.maintenance?.message || "" },
   };
@@ -37,7 +54,9 @@ exports.adminSaveConfig = onCall(options, async request => {
   const d = request.data;
   if (!d || !Number.isSafeInteger(d.revision) || d.revision < 0 ||
       !Number.isSafeInteger(d.minimumVersionCode) || d.minimumVersionCode < 0 || d.minimumVersionCode > 2100000000 ||
-      typeof d.devicesEnabled !== "boolean" || typeof d.notice?.enabled !== "boolean" ||
+      typeof d.devicesEnabled !== "boolean" || typeof d.guestLoginEnabled !== "boolean" ||
+      typeof d.statisticsEnabled !== "boolean" || repositoryUrls(d.recommendedRepositories) === null ||
+      typeof d.notice?.enabled !== "boolean" ||
       !textOk(d.notice?.id, 100) || !textOk(d.notice?.message, 2000) ||
       (d.notice.enabled && (!d.notice.id.trim() || !d.notice.message.trim())) ||
       typeof d.maintenance?.enabled !== "boolean" || !textOk(d.maintenance?.message, 500)) {
@@ -48,6 +67,8 @@ exports.adminSaveConfig = onCall(options, async request => {
     if (revisionOf(old) !== d.revision) return;
     return { ...(old || {}), revision: d.revision + 1,
       minimumVersionCode: d.minimumVersionCode, devicesEnabled: d.devicesEnabled,
+      guestLoginEnabled: d.guestLoginEnabled, statisticsEnabled: d.statisticsEnabled,
+      recommendedRepositories: repositoryUrls(d.recommendedRepositories),
       notice: { enabled: d.notice.enabled, id: d.notice.id.trim(), message: d.notice.message.trim() },
       maintenance: { enabled: d.maintenance.enabled, message: d.maintenance.message.trim() },
       updatedAt: now, updatedBy: uid };
@@ -89,4 +110,15 @@ exports.adminListUserDevices = onCall(options, async request => {
   return { devices: Object.entries(snapshot.val() || {}).map(([id, d]) => ({
     id, kind: d.kind, label: d.label, version: d.version, lastSeen: d.lastSeen
   })) };
+});
+
+exports.adminGetStatistics = onCall(options, async request => {
+  await requireAdmin(request);
+  const db = getFirestore();
+  const day = new Date().toISOString().slice(0, 10);
+  const [installs, active] = await Promise.all([
+    db.collection("cineflixInstallations").count().get(),
+    db.collection("cineflixActiveAccounts").where("lastDay", "==", day).count().get()
+  ]);
+  return { reportedInstallations: installs.data().count, activeAccountsToday: active.data().count, day };
 });

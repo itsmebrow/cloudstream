@@ -57,13 +57,20 @@ class SetupFragmentExtensions : BaseFragment<FragmentSetupExtensionsBinding>(
         fixSystemBarsPadding(view)
     }
 
+    private fun suggestions(): List<String> {
+        val ctx = context ?: return listOf(CNC_REPO)
+        return (listOf(CNC_REPO) +
+            com.lagradost.cloudstream3.cineflix.CineFlixOnlineControls.recommendedRepositories(ctx)).distinct()
+    }
+
     private fun setRepositories(success: Boolean = true) {
         main {
             val repositories = RepositoryManager.getRepositories() + PREBUILT_REPOSITORIES
             val hasRepos = repositories.isNotEmpty()
             binding?.repoRecyclerView?.isVisible = hasRepos
             binding?.blankRepoScreen?.isVisible = !hasRepos
-            binding?.cineflixAddRepository?.isVisible = isLayout(PHONE) && repositories.none { it.url == CNC_REPO }
+            binding?.cineflixAddRepository?.isVisible = isLayout(PHONE) && suggestions().any { url -> repositories.none { it.url == url } }
+            binding?.cineflixAddRepository?.setText(R.string.cineflix_recommended_repositories)
 
             if (hasRepos) {
                 binding?.repoRecyclerView?.adapter = RepoAdapter(true, {}, {
@@ -91,17 +98,24 @@ class SetupFragmentExtensions : BaseFragment<FragmentSetupExtensionsBinding>(
                 prevBtt.isVisible = isSetup
                 cineflixAddRepository.setOnClickListener {
                     val ctx = context ?: return@setOnClickListener
+                    val installed = RepositoryManager.getRepositories() + PREBUILT_REPOSITORIES
+                    val urls = suggestions().filter { url -> installed.none { it.url == url } }
+                    if (urls.isEmpty()) return@setOnClickListener
                     AlertDialog.Builder(ctx)
-                        .setTitle(R.string.cineflix_add_cnc_repo)
-                        .setMessage(getString(R.string.cineflix_repository_safety) + "\n\n" + CNC_REPO)
+                        .setTitle(R.string.cineflix_recommended_repositories)
+                        .setItems(urls.toTypedArray()) { _, index ->
+                            val selectedUrl = urls[index]
+                            AlertDialog.Builder(ctx)
+                        .setTitle(R.string.cineflix_recommended_repositories)
+                        .setMessage(getString(R.string.cineflix_repository_safety) + "\n\n" + selectedUrl)
                         .setNegativeButton(R.string.cancel, null)
-                        .setPositiveButton(R.string.cineflix_add_cnc_repo) { _, _ ->
+                        .setPositiveButton(android.R.string.ok) { _, _ ->
                             cineflixAddRepository.isEnabled = false
                             viewLifecycleOwner.lifecycleScope.launch {
                                 try {
                                     val added = withContext(Dispatchers.IO) {
-                                        val repo = RepositoryManager.parseRepository(CNC_REPO) ?: return@withContext false
-                                        RepositoryManager.addRepository(RepositoryData(repo.iconUrl, repo.name, CNC_REPO, repo.description))
+                                        val repo = RepositoryManager.parseRepository(selectedUrl) ?: return@withContext false
+                                        RepositoryManager.addRepository(RepositoryData(repo.iconUrl, repo.name, selectedUrl, repo.description))
                                         true
                                     }
                                     if (added) setRepositories()
@@ -111,6 +125,7 @@ class SetupFragmentExtensions : BaseFragment<FragmentSetupExtensionsBinding>(
                                 }
                             }
                         }.show()
+                        }.setNegativeButton(R.string.cancel, null).show()
                 }
 
                 nextBtt.setOnClickListener {

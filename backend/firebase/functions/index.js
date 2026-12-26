@@ -52,3 +52,5 @@ exports.removeDevice = onCall(options, async request => {
 Object.assign(exports, require("./pairing"));
 
 Object.assign(exports, require("./admin"));
+
+Object.assign(exports, require("./statistics"));
