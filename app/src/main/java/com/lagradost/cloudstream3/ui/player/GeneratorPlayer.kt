@@ -1736,6 +1736,9 @@ class GeneratorPlayer : FullScreenPlayer() {
     override fun onDestroy() {
         ResultFragment.updateUI()
         currentVerifyLink?.cancel()
+        if (isRemoving || parentFragment?.isRemoving == true) {
+            arguments?.getString("uuid")?.let { generators.remove(it) }
+        }
         super.onDestroy()
     }
 
@@ -2412,7 +2415,8 @@ class GeneratorPlayer : FullScreenPlayer() {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        outState.putInt("index", viewModel.episodeIndex)
+        if (::viewModel.isInitialized) outState.putInt("index", viewModel.episodeIndex)
+        arguments?.getString("uuid")?.let { outState.putString("uuid", it) }
         super.onSaveInstanceState(outState)
     }
 
@@ -2422,7 +2426,7 @@ class GeneratorPlayer : FullScreenPlayer() {
 
         val uuid = savedInstanceState?.getString("uuid") ?: arguments?.getString("uuid")
         val index = savedInstanceState?.getInt("index") ?: arguments?.getInt("index")
-        val generator = generators[uuid]
+        val generator = uuid?.let { generators[it] }
 
         unwrapBundle(savedInstanceState)
         unwrapBundle(arguments)
@@ -2430,8 +2434,10 @@ class GeneratorPlayer : FullScreenPlayer() {
         super.onBindingCreated(binding, savedInstanceState)
 
         // Avoid showing no links found
-        if (generator == null || index == null) {
-            exitPlayer()
+        if (generator == null || index == null || index < 0 || index >= generator.videos.size) {
+            // A restored fragment can outlive the in-memory generator map. Close after
+            // the current FragmentManager transaction instead of navigating during it.
+            binding.root.post { if (this.binding != null && isAdded) exitPlayer() }
             return
         }
         viewModel.attachGenerator(generator, index)

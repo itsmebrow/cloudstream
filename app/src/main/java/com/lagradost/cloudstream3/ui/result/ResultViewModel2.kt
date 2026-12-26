@@ -140,6 +140,8 @@ import com.lagradost.cloudstream3.utils.newExtractorLink
 import com.lagradost.cloudstream3.utils.txt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.coroutineScope
@@ -1556,6 +1558,7 @@ class ResultViewModel2 : ViewModel() {
 
                 // I know kinda shit to iterate all, but it is 100% sure to work
                 val index = generator.videos.indexOfFirst { value -> value.id == click.data.id }
+                if (index < 0) return
 
                 if (currentResponse?.type == TvType.CustomMedia) {
                     generator.generateLinks(
@@ -1566,9 +1569,13 @@ class ResultViewModel2 : ViewModel() {
                         callback = {},
                         subtitleCallback = {})
                 } else {
-                    val args = GeneratorPlayer.newInstance(generator, index, list)
-                    if (inlinePlaybackRequest?.invoke(args) != true) {
-                        activity?.navigate(R.id.global_to_navigation_player, args)
+                    withContext(Dispatchers.Main.immediate) {
+                        val host = activity ?: return@withContext
+                        if (host.isFinishing || host.isDestroyed) return@withContext
+                        val args = GeneratorPlayer.newInstance(generator, index, list)
+                        if (inlinePlaybackRequest?.invoke(args) != true) {
+                            host.navigate(R.id.global_to_navigation_player, args)
+                        }
                     }
                 }
             }

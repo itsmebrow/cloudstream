@@ -38,7 +38,7 @@ class ResultTrailerPlayer : ResultFragmentPhone(), InlineEpisodePlayerHost {
 
     override fun openInlineEpisodePlayer(args: Bundle): Boolean {
         val b = binding ?: return false
-        if (!useInlineEpisodePlayer || childFragmentManager.isStateSaved) return false
+        if (!useInlineEpisodePlayer || !isAdded || childFragmentManager.isStateSaved) return false
         // An explicit new episode may replace the old one; display changes never do.
         inlinePlayerExpanded = false
         b.cineflixEpisodeHost.isVisible = true
@@ -55,7 +55,7 @@ class ResultTrailerPlayer : ResultFragmentPhone(), InlineEpisodePlayerHost {
 
     private fun applyInlineHostLayout() {
         val b = binding ?: return
-        val expanded = inlinePlayerExpanded
+        val expanded = inlinePlayerExpanded && b.cineflixEpisodeHost.isVisible
         b.resultTopBar.isVisible = !expanded
         b.resultMainHolder.isVisible = !expanded
         b.cineflixEpisodeHost.layoutParams = (b.cineflixEpisodeHost.layoutParams as LinearLayout.LayoutParams).apply {
@@ -84,6 +84,8 @@ class ResultTrailerPlayer : ResultFragmentPhone(), InlineEpisodePlayerHost {
         if (inlinePlayerExpanded) setInlinePlayerExpanded(false)
         childFragmentManager.beginTransaction().remove(fragment).commit()
         binding?.cineflixEpisodeHost?.isVisible = false
+        inlinePlayerExpanded = false
+        applyInlineHostLayout()
     }
 
     override fun fixLayout(view: View) {
@@ -319,8 +321,9 @@ class ResultTrailerPlayer : ResultFragmentPhone(), InlineEpisodePlayerHost {
         super.onBindingCreated(binding, savedInstanceState)
 
         if (useInlineEpisodePlayer) {
-            inlinePlayerExpanded = savedInstanceState?.getBoolean("cineflix_inline_expanded") == true
-            binding.cineflixEpisodeHost.isVisible = inlinePlayer() != null
+            val hasInlinePlayer = inlinePlayer() != null
+            inlinePlayerExpanded = hasInlinePlayer && savedInstanceState?.getBoolean("cineflix_inline_expanded") == true
+            binding.cineflixEpisodeHost.isVisible = hasInlinePlayer
             binding.cineflixEpisodeFullscreen.setOnClickListener {
                 setInlinePlayerExpanded(!inlinePlayerExpanded)
             }

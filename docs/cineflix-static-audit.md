@@ -9,3 +9,11 @@ Release blockers:
 - The launcher login gate is not a backend authorization boundary. Review all activity/deep-link entry points, backup rules, account switching, anonymous account upgrade and email/password reset.
 - Mini/full mode keeps the same child fragment while resizing its host. Verify rotation, process recreation, back dispatch, episode switch, errors, downloads, subtitles and audio tracks on real devices. Existing in-memory generator map may not survive process death; design restoration before release.
 - The app still needs actual catalog/provider rights and security review, extension integration, APK signing, app icon/branding and a full compile/lint check.
+
+## Mobile audit follow-up
+
+- Confirmed the new navigation icons, search icon, category string resources and primary background attribute exist in the source tree.
+- Firebase release notes (https://firebase.google.com/support/release-notes/android) document that BoM 35.0.0 raised the minimum Android API of the relevant SDKs to 24. Pinned its predecessor 34.19.0 to preserve the existing API 23 floor; dependency resolution and manifest merging still need compilation.
+- Corrected the fork prerelease package lookup. Routed episode UI launch through the main dispatcher and rejected invalid episode indexes. Guarded nullable generator keys and invalid restored sessions, deferred closing until after the fragment transaction, and removed generator map entries when their fragment is removed. Restoring the same playback after process death remains unsupported.
+- Corrected inline fullscreen UI restoration when no child player exists. No playback engine or TV-specific functionality changed.
+- No build, lint, device test or measured performance benchmark. Firebase setup, App Check, extension trust and true per-device session enforcement remain pending.
