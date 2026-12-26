@@ -232,6 +232,7 @@ dependencies {
     implementation("com.google.firebase:firebase-database")
     implementation("com.google.firebase:firebase-functions")
     implementation(libs.core.ktx)
+    implementation("androidx.core:core-splashscreen:1.0.1")
     implementation(libs.activity.ktx)
     implementation(libs.annotation)
     implementation(libs.appcompat)

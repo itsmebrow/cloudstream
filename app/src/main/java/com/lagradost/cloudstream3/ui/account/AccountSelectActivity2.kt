@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.compose.setContent
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.fragment.app.FragmentActivity
@@ -39,7 +40,12 @@ class AccountSelectActivity2 : FragmentActivity(), BiometricCallback {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
+        splash.setOnExitAnimationListener { provider ->
+            provider.view.animate().alpha(0f).setDuration(180L)
+                .withEndAction { provider.remove() }.start()
+        }
         if (com.lagradost.cloudstream3.cineflix.CineFlixCloud.requireLogin(this)) return
 
         // Are we editing and coming from MainActivity?

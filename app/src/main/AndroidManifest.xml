@@ -82,11 +82,11 @@
         android:banner="@mipmap/ic_banner"
         android:fullBackupContent="@xml/backup_descriptor"
         android:dataExtractionRules="@xml/data_extraction_rules"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@mipmap/cineflix_icon"
         android:label="@string/app_name"
         android:largeHeap="true"
         android:pageSizeCompat="enabled"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:roundIcon="@mipmap/cineflix_icon_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true"
@@ -164,6 +164,7 @@
 
         <activity
             android:name=".ui.account.AccountSelectActivity2"
+            android:theme="@style/CineFlixLaunchTheme"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
             android:exported="true">
             <intent-filter android:exported="true">
