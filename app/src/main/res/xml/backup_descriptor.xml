@@ -1,3 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
+    <!-- Firebase Auth stores session credentials in shared preferences. -->
+    <exclude domain="sharedpref" path="." />
 </full-backup-content>

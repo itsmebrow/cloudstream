@@ -19,7 +19,7 @@ exports.registerDevice = onCall(options, async request => {
   const ref = accountRef(request);
   const id = idFrom(request);
   const { kind, label, version } = request.data;
-  if (!Object.hasOwn(LIMITS, kind) || typeof label !== "string" || label.length > 80 ||
+  if (typeof kind !== "string" || !Object.hasOwn(LIMITS, kind) || typeof label !== "string" || label.length > 80 ||
       typeof version !== "string" || version.length > 32) {
     throw new HttpsError("invalid-argument", "Invalid device description.");
   }
