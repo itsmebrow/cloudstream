@@ -80,3 +80,7 @@ Independent static admin dashboard, server-verified custom claim and App Check, 
 ## Additional online admin controls
 
 Added guest-login UI switch, consent-based repository recommendations and opt-in daily reported installation/account metrics using server-only Firestore records and aggregate counts. Existing guest sessions and installed extensions preserved. Requires independent project, Firestore, App Check, hosting and admin setup. Not built or deployed.
+
+## Deployment preparation
+
+Added separate debug/release Firebase App Check providers, early app initialization, isolated admin web build with explicit project validation and public field allowlist, Cloudflare response headers and optional Firebase Hosting configuration. No project access available; no cloud resources provisioned, no deployment, no APK build. Firebase/Firestore setup, actual web/Android credentials, admin claim and app attestation verification remain required.

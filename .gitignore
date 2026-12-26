@@ -231,3 +231,7 @@ fabric.properties
 /app/src/*/res/values/cineflix_firebase_config.xml
 
 /backend/firebase/admin-web/config.js
+
+/backend/firebase/admin-dist/
+/backend/firebase/.firebase/
+/backend/firebase/.firebaserc
