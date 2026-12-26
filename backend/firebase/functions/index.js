@@ -48,3 +48,5 @@ exports.removeDevice = onCall(options, async request => {
   await accountRef(request).child(id).remove();
   return { removed: true };
 });
+
+Object.assign(exports, require("./pairing"));

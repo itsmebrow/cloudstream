@@ -17,7 +17,7 @@ import java.util.UUID
 /** Registration inventory, not a remote logout or playback authorization mechanism. */
 object CineFlixDevices {
     @Synchronized
-    private fun installationId(context: Context): String {
+    internal fun installationId(context: Context): String {
         val file = File(context.noBackupFilesDir, "cineflix-installation-id")
         val existing = runCatching { file.readText().trim() }.getOrNull()
         if (existing != null && runCatching { UUID.fromString(existing).toString() == existing }.getOrDefault(false)) return existing
