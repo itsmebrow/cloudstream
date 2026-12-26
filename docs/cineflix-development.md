@@ -68,3 +68,7 @@ The phone extension setup offers an explicit CNC repository import with a trust 
 ## Launch branding and release preparation
 
 Reused the existing CineFlix mobile launcher artwork from itsmebrow/Cineflix (read only), with fork-specific resource names to avoid debug/prerelease overrides. Android 7+ launcher uses vector fallback or adaptive icon; Android 13+ monochrome icon provided. The launcher uses AndroidX SplashScreen and a short exit fade, without an artificial startup delay or extra poster screen. Other activities use a plain black window background rather than repeated logo splash. Existing account flow, package, player and TV-specific layouts/pairing are unchanged. The upstream TV banner is retained. Release preparation checklist is in docs/cineflix-release-checklist.md; no build or release triggered.
+
+## Independent build preparation
+
+Added a dedicated opt-in StableDebug workflow and optional variant-specific Firebase configuration generation. No upstream signing credentials or release publication. No APK build requested or started; the next explicitly authorized build can use a development-branch commit with [build-debug]. Actual compilation, SDK dependency resolution, configured cloud authentication and device checks remain outstanding.

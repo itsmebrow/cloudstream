@@ -1,0 +1,45 @@
+name: CineFlix Debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - dev/cineflix-cs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cineflix-debug-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/dev/cineflix-cs' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build-debug]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
+      - name: Configure optional Firebase debug client
+        env:
+          CINEFLIX_DEBUG_FIREBASE_JSON: ${{ secrets.CINEFLIX_DEBUG_FIREBASE_JSON }}
+        run: python3 scripts/configure-cineflix-debug-firebase.py
+      - name: Build debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleStableDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CineFlix-Android-Debug
+          path: app/build/outputs/apk/stable/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
