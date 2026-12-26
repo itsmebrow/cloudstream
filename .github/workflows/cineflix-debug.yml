@@ -27,6 +27,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v5
+      - name: Setup Android SDK command-line tools
+        uses: android-actions/setup-android@v4
       - name: Install Android SDK
         run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
       - name: Configure optional Firebase debug client
