@@ -1,0 +1,11 @@
+{
+  "publicConfig": {
+    "minimumVersionCode": 0,
+    "devicesEnabled": false,
+    "notice": {
+      "id": "welcome-1",
+      "enabled": false,
+      "message": "Welcome to CineFlix."
+    }
+  }
+}

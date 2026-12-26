@@ -37,8 +37,12 @@ Trusted admin backend or Firebase console sets publicConfig, e.g. {"minimumVersi
 
 ## Remaining
 
-Server-side device registration, limits, revocation, verified sessions, account upgrade from anonymous, email verification/reset, TV QR login, admin UI, actual release signing/installation and security/runtime tests remain pending. Do not put service account credentials in the APK. Extensions execute within the app and may access user data: audit and trust extensions before enabling them with authentication. A release requires a review of token isolation and extension privileges; this client gate alone does not protect backend resources. No production deployment occurred.
+Device registration and TV pairing have draft client/server implementations (see backend/firebase/README.md); neither is deployed or verified. Device revocation, verified sessions, account upgrade from anonymous, email verification/reset, admin UI, actual release signing/installation and security/runtime tests remain pending. Do not put service account credentials in the APK. Extensions execute within the app and may access user data: audit and trust extensions before enabling them with authentication. A release requires a review of token isolation and extension privileges; this client gate alone does not protect backend resources. No production deployment occurred.
 
 ## Debug CI configuration
 
 The independent debug workflow can optionally read repository Actions secret CINEFLIX_DEBUG_FIREBASE_JSON, containing the standard Firebase Android google-services.json for com.simple.cineflix.cs.debug. The workflow generates variant-specific client resources from the matching client only. Do not provide any service account JSON, private key or admin credential. If absent, the debug variant runs without a cloud session using the previously implemented local profile fallback. Production configuration and App Check are still separate, unverified tasks.
+
+## Startup delivery
+
+Read publicConfig once per MainActivity creation for the current authenticated UID. Deliver only when the host is resumed and the UID still matches. Release minimum-version enforcement takes priority over notice and device registration. A failed database read remains fail-open, and debug builds intentionally skip forced updates. This is not a server-side access control. Example initial configuration: backend/firebase/publicConfig.example.json (copy its publicConfig child to /publicConfig in the independent Firebase project). No project has been provisioned, no client configuration installed, and no database rules deployed in this pass.

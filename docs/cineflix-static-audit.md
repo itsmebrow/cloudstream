@@ -29,3 +29,7 @@ Fixed automatic fallback to exclude failed sources even when failed sources are 
 ## Post-build stability pass
 
 First StableDebug build succeeded on commit 1af8be693d73813150f44a912992fa43c55b7bf6 (run 51914440407). Added a real content frame for the login gate, preserved auth completion across onStop, guarded pagination for exhausted/missing sections, cancelled Home load jobs when the ViewModel is cleared, and guarded episode source/subtitle callbacks by request instance. These are static corrections; the successful APK predates them. No new build triggered and no Firebase project or production settings changed. Runtime verification pending.
+
+## Firebase startup delivery
+
+Foreground lifecycle and authenticated UID guards added to startup config delivery; forced update prioritized. Example config and documentation updated. No new features, cloud deployment, or APK build; compile and live auth/notice/update tests pending.

@@ -9,6 +9,10 @@ import android.text.InputType
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withResumed
+import kotlinx.coroutines.launch
 import com.google.android.gms.tasks.Task
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.AuthResult
@@ -149,46 +153,54 @@ object CineFlixCloud {
     }
 
     /** Read only once at MainActivity startup; no realtime listener or heartbeat. */
-    fun checkStartupConfig(activity: Activity) {
-        if (!hasSession(activity)) return
+    fun checkStartupConfig(activity: ComponentActivity) {
+        val uid = auth(activity)?.currentUser?.uid ?: return
         val ref = runCatching {
             FirebaseDatabase.getInstance().getReference("publicConfig")
         }.getOrNull() ?: return
-        ref.get().addOnCompleteListener(activity) { task ->
+        ref.get().addOnCompleteListener { task ->
             if (!task.isSuccessful || activity.isFinishing || activity.isDestroyed) return@addOnCompleteListener
             val data = task.result ?: return@addOnCompleteListener
-            if (data.child("devicesEnabled").value == true) {
-                CineFlixDevices.registerOnStartup(activity)
-            }
-            val minimum = (data.child("minimumVersionCode").value as? Number)?.toLong() ?: 0L
-            if (!BuildConfig.DEBUG && minimum > BuildConfig.VERSION_CODE.toLong()) {
-                AlertDialog.Builder(activity)
-                    .setTitle(R.string.cineflix_update_required)
-                    .setMessage(R.string.cineflix_update_message)
-                    .setCancelable(false)
-                    .setPositiveButton(R.string.cineflix_open_releases, null)
-                    .create().apply {
-                        setOnShowListener {
-                            getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                                runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES))) }
+            // Firebase's Activity-scoped completion listener is removed onStop.
+            // Wait for a visible host, cancel on destruction, and reject stale sessions.
+            activity.lifecycleScope.launch {
+                activity.lifecycle.withResumed {
+                    if (activity.isFinishing || activity.isDestroyed ||
+                        auth(activity)?.currentUser?.uid != uid) return@withResumed
+                    val minimum = (data.child("minimumVersionCode").value as? Number)?.toLong() ?: 0L
+                    if (!BuildConfig.DEBUG && minimum > BuildConfig.VERSION_CODE.toLong()) {
+                        AlertDialog.Builder(activity)
+                            .setTitle(R.string.cineflix_update_required)
+                            .setMessage(R.string.cineflix_update_message)
+                            .setCancelable(false)
+                            .setPositiveButton(R.string.cineflix_open_releases, null)
+                            .create().apply {
+                                setOnShowListener {
+                                    getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                                        runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES))) }
+                                    }
+                                }
+                                show()
                             }
-                        }
-                        show()
+                        return@withResumed
                     }
-                return@addOnCompleteListener
-            }
-            val notice = data.child("notice")
-            val id = (notice.child("id").value as? String)?.take(100).orEmpty()
-            val body = (notice.child("message").value as? String)?.take(2000).orEmpty()
-            val prefs = activity.getSharedPreferences("cineflix_notice", Context.MODE_PRIVATE)
-            if (notice.child("enabled").value == true && id.isNotBlank() && body.isNotBlank()
-                && prefs.getString("seen", null) != id) {
-                AlertDialog.Builder(activity)
-                    .setTitle(R.string.cineflix_notice)
-                    .setMessage(body)
-                    .setPositiveButton(android.R.string.ok) { _, _ ->
-                        prefs.edit().putString("seen", id).apply()
-                    }.show()
+                    if (data.child("devicesEnabled").value == true) {
+                        CineFlixDevices.registerOnStartup(activity)
+                    }
+                    val notice = data.child("notice")
+                    val id = (notice.child("id").value as? String)?.take(100).orEmpty()
+                    val body = (notice.child("message").value as? String)?.take(2000).orEmpty()
+                    val prefs = activity.getSharedPreferences("cineflix_notice", Context.MODE_PRIVATE)
+                    if (notice.child("enabled").value == true && id.isNotBlank() && body.isNotBlank()
+                        && prefs.getString("seen", null) != id) {
+                        AlertDialog.Builder(activity)
+                            .setTitle(R.string.cineflix_notice)
+                            .setMessage(body)
+                            .setPositiveButton(android.R.string.ok) { _, _ ->
+                                prefs.edit().putString("seen", id).apply()
+                            }.show()
+                    }
+                }
             }
         }
     }
