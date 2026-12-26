@@ -9,17 +9,6 @@
     "deviceRegistrations": {
       ".read": false,
       ".write": false
-    },
-    "tvPairings": {
-      ".read": false,
-      ".write": false,
-      ".indexOn": [
-        "expiresAt"
-      ]
-    },
-    "pairingRate": {
-      ".read": false,
-      ".write": false
     }
   }
 }

@@ -14,7 +14,7 @@ The app uses Firebase's default resource-based initialization. Supply a local ap
 </resources>
 ```
 
-These are placeholders, not active configuration. Alternatively wire the official Google services Gradle plugin and variant-matched google-services.json; do not use both approaches. Do not add admin keys or passwords. Unconfigured debug builds use local profiles; unconfigured release launcher is blocked. Verify SDK compatibility on Android 23+ and TV hardware.
+These are placeholders, not active configuration. Alternatively wire the official Google services Gradle plugin and variant-matched google-services.json; do not use both approaches. Do not add admin keys or passwords. Unconfigured debug builds use local profiles; unconfigured release launcher is blocked. Verify SDK compatibility on Android 23+.
 
 ## Realtime Database
 
@@ -37,4 +37,6 @@ Trusted admin backend or Firebase console sets publicConfig, e.g. {"minimumVersi
 
 ## Remaining
 
-Server-side device registration, limits, revocation, verified sessions, account upgrade from anonymous, email verification/reset, TV QR login, admin UI, actual release signing/installation and security/runtime tests remain pending. Do not put service account credentials in the APK. Extensions execute within the app and may access user data: audit and trust extensions before enabling them with authentication. A release requires a review of token isolation and extension privileges; this client gate alone does not protect backend resources. No production deployment occurred.
+Server-side device registration, limits, revocation, verified sessions, account upgrade from anonymous, email verification/reset, admin UI, actual release signing/installation and security/runtime tests remain pending. Do not put service account credentials in the APK. Extensions execute within the app and may access user data: audit and trust extensions before enabling them with authentication. A release requires a review of token isolation and extension privileges; this client gate alone does not protect backend resources. No production deployment occurred.
+
+Scope: Android Mobile only. No TV pairing or TV-specific registration. The mobile registration backend is optional and undeployed.

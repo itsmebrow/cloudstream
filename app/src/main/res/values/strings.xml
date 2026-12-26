@@ -37,16 +37,6 @@
     <string name="cineflix_password">Password</string>
     <string name="cineflix_sign_out">Sign out</string>
     <string name="cineflix_devices">Manage devices</string>
-    <string name="cineflix_pair_tv">Link TV</string>
-    <string name="cineflix_pair_wait">Scan the QR to copy its code, or enter the code in Profile → Link TV on your phone. Expires in 5 minutes.</string>
-    <string name="cineflix_pair_code">TV pairing code</string>
-    <string name="cineflix_pair_approve">Approve TV login</string>
-    <string name="cineflix_pair_confirm">Only approve a TV you recognize: %1$s</string>
-    <string name="cineflix_pair_failed">Pairing failed or expired. Start a new pairing request.</string>
-    <string name="cineflix_pair_approved">Approved. Return to your TV.</string>
-    <string name="cineflix_pair_verified">Use a verified email account to link a TV. Verify your email and try again.</string>
-    <string name="cineflix_pair_send_verification">Send verification email</string>
-    <string name="cineflix_pair_verification_sent">Verification email sent.</string>
     <string name="cineflix_devices_unavailable">Device service unavailable. Check your connection or contact the administrator.</string>
     <string name="cineflix_devices_limit">Device registration limit reached. Remove an old registered device to continue registration.</string>
     <string name="cineflix_devices_empty">No registered devices.</string>

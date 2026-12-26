@@ -277,13 +277,6 @@ object SettingsFragmentScreen : Screen {
 
                 val cloudContext = LocalContext.current
                 if (com.lagradost.cloudstream3.cineflix.CineFlixCloud.hasSession(cloudContext)) {
-                    if (com.lagradost.cloudstream3.cineflix.CineFlixPairing.enabled(cloudContext) && !isLayout(TV)) {
-                        TextButton(onClick = {
-                            activity?.let { com.lagradost.cloudstream3.cineflix.CineFlixPairing.approveOnPhone(it) }
-                        }, modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium)) {
-                            Text(stringResource(R.string.cineflix_pair_tv))
-                        }
-                    }
                     TextButton(onClick = {
                         activity?.let { com.lagradost.cloudstream3.cineflix.CineFlixDevices.show(it) }
                     }, modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium)) {

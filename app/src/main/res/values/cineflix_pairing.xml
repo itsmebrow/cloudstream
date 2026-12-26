@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Enable only after the dedicated backend and App Check are verified. -->
-    <bool name="cineflix_tv_pairing_enabled">false</bool>
-</resources>

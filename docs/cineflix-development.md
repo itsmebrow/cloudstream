@@ -49,10 +49,6 @@ Phone search suggestions are disabled and their visibility guarded; search submi
 
 Firebase Auth and Realtime Database SDKs, a launcher login gate, email/password sign-in and sign-up, Firebase anonymous guest authentication, Compose profile sign-out, and a one-shot authenticated startup notice/minimum version reader were added. Firebase configuration is deliberately absent. Unconfigured debug builds may use local profiles; unconfigured release launches are blocked. Updates open this fork's release page; no automatic APK installer or backend-enforced device limits are implemented. See docs/cineflix-firebase.md. Existing production CineFlix backend is untouched. Compile/runtime and security testing remain pending.
 
-## Phase 9
+## Mobile-only scope
 
-Added optional device registration client and Profile management dialog, plus undeployed authenticated/App Check protected Firebase callable functions with atomic per-account registration quotas (two mobile and one TV). This is inventory only: removal is not remote logout or access revocation. Startup calls require publicConfig.devicesEnabled=true. TV title, synopsis and seekbar presentation refined without changing remote navigation. TV QR pairing is specified in backend/firebase/README.md but intentionally not implemented or enabled. App Check, Firebase deployment, tests and actual device access controls remain pending.
-
-## Phase 10
-
-Staged gated TV pairing client and server, phone approval and QR containing a public code, email verification prompt, one-time exchange, server registration quota, rate limits and expiry cleanup. Firebase configuration and App Check remain release blockers. Static audit is scoped to the added auth/device/player paths, not a complete repository security or compile audit. No APK or deployment.
+The user confirmed this project is for Android phones only. The TV-specific changes introduced after Phase 8 have been removed, including the QR/code pairing client and callable backend, pairing rules, TV UI refinements and TV device quota. Upstream TV compatibility is retained without further development. Optional mobile registration and Profile device list remain, with a two-mobile registration cap; no remote logout or playback enforcement. No APK build, deployment or compile verification.

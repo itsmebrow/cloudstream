@@ -9,15 +9,13 @@ import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.functions.FirebaseFunctionsException
 import com.lagradost.cloudstream3.BuildConfig
 import com.lagradost.cloudstream3.R
-import com.lagradost.cloudstream3.ui.settings.Globals.TV
-import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
 import java.io.File
 import java.util.UUID
 
 /** Registration inventory, not a remote logout or playback authorization mechanism. */
 object CineFlixDevices {
     @Synchronized
-    internal fun installationId(context: Context): String {
+    private fun installationId(context: Context): String {
         val file = File(context.noBackupFilesDir, "cineflix-installation-id")
         val existing = runCatching { file.readText().trim() }.getOrNull()
         if (existing != null && runCatching { UUID.fromString(existing).toString() == existing }.getOrDefault(false)) return existing
@@ -28,7 +26,7 @@ object CineFlixDevices {
         try {
             FirebaseFunctions.getInstance().getHttpsCallable("registerDevice").call(mapOf(
                 "id" to installationId(activity),
-                "kind" to if (isLayout(TV)) "tv" else "mobile",
+                "kind" to "mobile",
                 "label" to (Build.MANUFACTURER + " " + Build.MODEL).take(80),
                 "version" to BuildConfig.VERSION_NAME.take(32)
             )).addOnCompleteListener(activity) { task ->
@@ -70,9 +68,8 @@ object CineFlixDevices {
                     val rows = (result?.get("devices") as? List<*>)?.mapNotNull { it as? Map<*, *> }.orEmpty()
                     val names = rows.map { row ->
                         val label = (row["label"] as? String).orEmpty()
-                        val kind = if (row["kind"] == "tv") "TV" else "Mobile"
                         val current = if (row["id"] == ownId) " • " + activity.getString(R.string.cineflix_device_current) else ""
-                        "$label ($kind)$current"
+                        "$label$current"
                     }
                     val dialog = AlertDialog.Builder(activity).setTitle(R.string.cineflix_devices)
                         .setNegativeButton(android.R.string.cancel, null)
